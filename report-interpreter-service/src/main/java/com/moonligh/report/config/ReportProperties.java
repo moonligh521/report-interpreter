@@ -238,6 +238,11 @@ public class ReportProperties {
         /** Guard 对 RETRYABLE 的最大生成次数（含首次）。 */
         private int maxAttempts = 2;
 
+        /** fake | http-openai */
+        private String modelAdapter = "fake";
+
+        private final Llm llm = new Llm();
+
         public boolean isAllowDegraded() {
             return allowDegraded;
         }
@@ -260,6 +265,92 @@ public class ReportProperties {
 
         public void setMaxAttempts(int maxAttempts) {
             this.maxAttempts = maxAttempts;
+        }
+
+        public String getModelAdapter() {
+            return modelAdapter;
+        }
+
+        public void setModelAdapter(String modelAdapter) {
+            this.modelAdapter = modelAdapter;
+        }
+
+        public Llm getLlm() {
+            return llm;
+        }
+    }
+
+    /** report.interpretation.llm.*：OpenAI 兼容 chat completions。 */
+    public static class Llm {
+
+        private String baseUrl = "";
+
+        private String apiKey = "";
+
+        private String model = "gpt-4o-mini";
+
+        private long connectTimeoutMs = 2_000;
+
+        private long readTimeoutMs = 30_000;
+
+        private String promptVersion = "prompt-v1";
+
+        private int maxCompletionTokens = 2048;
+
+        public String getBaseUrl() {
+            return baseUrl;
+        }
+
+        public void setBaseUrl(String baseUrl) {
+            this.baseUrl = baseUrl;
+        }
+
+        public String getApiKey() {
+            return apiKey;
+        }
+
+        public void setApiKey(String apiKey) {
+            this.apiKey = apiKey;
+        }
+
+        public String getModel() {
+            return model;
+        }
+
+        public void setModel(String model) {
+            this.model = model;
+        }
+
+        public long getConnectTimeoutMs() {
+            return connectTimeoutMs;
+        }
+
+        public void setConnectTimeoutMs(long connectTimeoutMs) {
+            this.connectTimeoutMs = connectTimeoutMs;
+        }
+
+        public long getReadTimeoutMs() {
+            return readTimeoutMs;
+        }
+
+        public void setReadTimeoutMs(long readTimeoutMs) {
+            this.readTimeoutMs = readTimeoutMs;
+        }
+
+        public String getPromptVersion() {
+            return promptVersion;
+        }
+
+        public void setPromptVersion(String promptVersion) {
+            this.promptVersion = promptVersion;
+        }
+
+        public int getMaxCompletionTokens() {
+            return maxCompletionTokens;
+        }
+
+        public void setMaxCompletionTokens(int maxCompletionTokens) {
+            this.maxCompletionTokens = maxCompletionTokens;
         }
     }
 

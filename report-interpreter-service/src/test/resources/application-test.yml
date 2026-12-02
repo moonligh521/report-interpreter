@@ -36,6 +36,10 @@ report:
     catalog:
       adapter: fake
       active-version: builtin-v1
+  interpretation:
+    model-adapter: fake
+    llm:
+      prompt-version: prompt-v1
 
 management:
   endpoints:
