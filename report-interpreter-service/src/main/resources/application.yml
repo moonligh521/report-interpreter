@@ -49,6 +49,18 @@ report:
     catalog:
       adapter: fake
       active-version: builtin-v1
+  interpretation:
+    model-adapter: fake
+    allow-degraded: true
+    max-attempts: 2
+    llm:
+      base-url: ""
+      api-key: ""
+      model: gpt-4o-mini
+      connect-timeout-ms: 2000
+      read-timeout-ms: 30000
+      prompt-version: prompt-v1
+      max-completion-tokens: 2048
 
 management:
   endpoints:

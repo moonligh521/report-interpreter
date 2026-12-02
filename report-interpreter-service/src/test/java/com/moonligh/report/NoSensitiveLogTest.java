@@ -28,7 +28,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.moonligh.report.SwitchableModelConfig.SwitchableInterpretationModel;
+import com.moonligh.report.infrastructure.model.SwitchableInterpretationModel;
 import com.moonligh.report.domain.archive.ArchiveDeliveryResult;
 import com.moonligh.report.domain.archive.ArchiveSender;
 import com.moonligh.report.domain.interpret.ClaimedStatus;

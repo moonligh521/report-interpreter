@@ -3,8 +3,6 @@ package com.moonligh.report.infrastructure.model;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.stereotype.Component;
-
 import com.moonligh.report.domain.interpret.ClaimType;
 import com.moonligh.report.domain.interpret.ClaimedStatus;
 import com.moonligh.report.domain.interpret.DraftBlock;
@@ -17,9 +15,8 @@ import com.moonligh.report.domain.rule.ReferenceStatus;
 
 /**
  * 确定性模板「模型」：不调用任何 LLM，同一输入永远得到同一输出。
- * 验收与回归以它驱动 Validator / Guard；真实 LLM 适配器在 delivery-gate 之后接入，同样只能产出草稿。
+ * 验收与回归以它驱动 Validator / Guard；真实 LLM 由 {@code HttpOpenAiInterpretationModel} 提供，同样只出草稿。
  */
-@Component
 public class FakeInterpretationModel implements InterpretationModel {
 
     /** 每个指标最多引用的依据条数。 */
