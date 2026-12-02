@@ -53,6 +53,7 @@ import com.moonligh.report.domain.interpret.ValidationStatus;
 import com.moonligh.report.domain.job.ReportJobStore;
 import com.moonligh.report.domain.kb.HybridRecall;
 import com.moonligh.report.domain.kb.KbChunkStore;
+import com.moonligh.report.domain.kb.KbReleaseStore;
 import com.moonligh.report.domain.kb.KnowledgeChunk;
 import com.moonligh.report.domain.kb.RecallEmptyReason;
 import com.moonligh.report.domain.kb.RecallFilter;
@@ -91,6 +92,7 @@ public class ReportInterpretationService {
     private final ReportRuleService rules;
     private final HybridRecall recall;
     private final KbChunkStore kbStore;
+    private final KbReleaseStore kbReleaseStore;
     private final InterpretationModel model;
     private final InterpretationOutputGuard guard;
     private final InterpretationStore store;
@@ -102,7 +104,8 @@ public class ReportInterpretationService {
 
     public ReportInterpretationService(
             ReportJobStore jobs, ReportParseStore parses, RuleExecutionStore executions, ReportRuleService rules,
-            HybridRecall recall, KbChunkStore kbStore, InterpretationModel model, InterpretationOutputGuard guard,
+            HybridRecall recall, KbChunkStore kbStore, KbReleaseStore kbReleaseStore,
+            InterpretationModel model, InterpretationOutputGuard guard,
             InterpretationStore store, ReportProperties properties, Clock clock,
             ArchiveOutboxService archive, ReportEventService events, ReportLifecycleService lifecycle) {
         this.archive = archive;
@@ -114,6 +117,7 @@ public class ReportInterpretationService {
         this.rules = rules;
         this.recall = recall;
         this.kbStore = kbStore;
+        this.kbReleaseStore = kbReleaseStore;
         this.model = model;
         this.guard = guard;
         this.store = store;
@@ -421,7 +425,7 @@ public class ReportInterpretationService {
         return toView(row, store.listBlocks(row.interpretationId()), store.listEvidence(row.interpretationId()));
     }
 
-    private static InterpretationView toView(
+    private InterpretationView toView(
             ReportInterpretationRow row, List<ReportInterpretationBlockRow> blocks,
             List<ReportInterpretationEvidenceRow> evidence) {
         InterpretationRes res = new InterpretationRes(
@@ -434,7 +438,9 @@ public class ReportInterpretationService {
                                 b.blockId(), b.claimType(), b.content(), splitIds(b.evidenceIds()), b.validationStatus()))
                         .toList(),
                 evidence.stream()
-                        .map(e -> new EvidenceRes(e.evidenceId(), e.docId(), e.title(), e.snippet(), e.url()))
+                        .map(e -> new EvidenceRes(
+                                e.evidenceId(), e.docId(), e.title(), e.snippet(), e.url(),
+                                kbReleaseStore.isRetired(e.docId())))
                         .toList());
         return new InterpretationView(res, row.resultCode());
     }

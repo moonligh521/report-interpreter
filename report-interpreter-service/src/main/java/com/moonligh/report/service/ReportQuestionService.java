@@ -38,6 +38,7 @@ import com.moonligh.report.domain.interpret.ValidationStatus;
 import com.moonligh.report.domain.job.ReportJobStore;
 import com.moonligh.report.domain.kb.HybridRecall;
 import com.moonligh.report.domain.kb.KbChunkStore;
+import com.moonligh.report.domain.kb.KbReleaseStore;
 import com.moonligh.report.domain.kb.KnowledgeChunk;
 import com.moonligh.report.domain.kb.RecallFilter;
 import com.moonligh.report.domain.kb.RecallQuery;
@@ -68,6 +69,7 @@ public class ReportQuestionService {
     private final ReportRuleService rules;
     private final HybridRecall recall;
     private final KbChunkStore kbStore;
+    private final KbReleaseStore kbReleaseStore;
     private final InterpretationModel model;
     private final InterpretationOutputGuard guard;
     private final ReportProperties properties;
@@ -76,7 +78,8 @@ public class ReportQuestionService {
 
     public ReportQuestionService(
             ReportJobStore jobs, ReportParseStore parses, RuleExecutionStore executions, ReportRuleService rules,
-            HybridRecall recall, KbChunkStore kbStore, InterpretationModel model, InterpretationOutputGuard guard,
+            HybridRecall recall, KbChunkStore kbStore, KbReleaseStore kbReleaseStore,
+            InterpretationModel model, InterpretationOutputGuard guard,
             ReportProperties properties, ReportQuestionMapper questions) {
         this.jobs = jobs;
         this.parses = parses;
@@ -84,6 +87,7 @@ public class ReportQuestionService {
         this.rules = rules;
         this.recall = recall;
         this.kbStore = kbStore;
+        this.kbReleaseStore = kbReleaseStore;
         this.model = model;
         this.guard = guard;
         this.properties = properties;
@@ -270,13 +274,15 @@ public class ReportQuestionService {
         }
     }
 
-    private static List<EvidenceRes> toEvidenceRes(List<DraftBlock> blocks, List<EvidenceItem> pool) {
+    private List<EvidenceRes> toEvidenceRes(List<DraftBlock> blocks, List<EvidenceItem> pool) {
         Set<String> cited = new LinkedHashSet<>();
         blocks.forEach(b -> cited.addAll(b.evidenceIds()));
         List<EvidenceRes> out = new ArrayList<>();
         for (String id : cited) {
             pool.stream().filter(e -> e.evidenceId().equals(id)).findFirst().ifPresent(e ->
-                    out.add(new EvidenceRes(e.evidenceId(), e.docId(), e.title(), e.snippet(), e.url())));
+                    out.add(new EvidenceRes(
+                            e.evidenceId(), e.docId(), e.title(), e.snippet(), e.url(),
+                            kbReleaseStore.isRetired(e.docId()))));
         }
         return out;
     }
