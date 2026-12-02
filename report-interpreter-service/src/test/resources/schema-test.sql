@@ -187,6 +187,18 @@ CREATE TABLE IF NOT EXISTS report_kb_chunk (
   url              VARCHAR(512)
 );
 
+CREATE TABLE IF NOT EXISTS report_kb_review_event (
+  event_id      VARCHAR(64)  NOT NULL PRIMARY KEY,
+  doc_id        VARCHAR(64)  NOT NULL,
+  action        VARCHAR(16)  NOT NULL,
+  from_status   VARCHAR(16)  NOT NULL,
+  to_status     VARCHAR(16)  NOT NULL,
+  reviewed_by   VARCHAR(128) NOT NULL,
+  review_note   VARCHAR(512) NOT NULL,
+  reason        VARCHAR(512),
+  created_at    TIMESTAMP(3) NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS report_interpretation (
   interpretation_id  VARCHAR(64)  NOT NULL PRIMARY KEY,
   report_id          VARCHAR(64)  NOT NULL,

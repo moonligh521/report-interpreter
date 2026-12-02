@@ -33,6 +33,12 @@
         WHERE doc_id = #{docId}
     </select>
 
+    <update id="updateStatus">
+        UPDATE report_kb_document
+        SET status = #{status}, updated_at = CURRENT_TIMESTAMP(3)
+        WHERE doc_id = #{docId}
+    </update>
+
     <select id="maxPublishedKbVersion" resultType="java.lang.String">
         SELECT MAX(kb_version)
         FROM report_kb_document

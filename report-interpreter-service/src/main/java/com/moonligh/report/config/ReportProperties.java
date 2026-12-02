@@ -21,6 +21,8 @@ public class ReportProperties {
 
     private final ClinicalFacts clinicalFacts = new ClinicalFacts();
 
+    private final Kb kb = new Kb();
+
     public Interpretation getInterpretation() {
         return interpretation;
     }
@@ -31,6 +33,10 @@ public class ReportProperties {
 
     public ClinicalFacts getClinicalFacts() {
         return clinicalFacts;
+    }
+
+    public Kb getKb() {
+        return kb;
     }
 
     public String getDisplayName() {
@@ -467,6 +473,21 @@ public class ReportProperties {
 
         public void setActiveVersion(String activeVersion) {
             this.activeVersion = activeVersion;
+        }
+    }
+
+    /** report.kb.*：知识库发布治理。 */
+    public static class Kb {
+
+        /** 为 true 时仅允许 DRAFT→PUBLISHED；已是 PUBLISHED 仍可 no-op。 */
+        private boolean requireDraftBeforePublish = true;
+
+        public boolean isRequireDraftBeforePublish() {
+            return requireDraftBeforePublish;
+        }
+
+        public void setRequireDraftBeforePublish(boolean requireDraftBeforePublish) {
+            this.requireDraftBeforePublish = requireDraftBeforePublish;
         }
     }
 }
