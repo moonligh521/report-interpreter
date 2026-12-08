@@ -32,6 +32,7 @@ final class InterpretationTestSupport {
     }
 
     static void clearKb(JdbcTemplate jdbc) {
+        jdbc.update("DELETE FROM report_kb_review_event");
         jdbc.update("DELETE FROM report_kb_chunk");
         jdbc.update("DELETE FROM report_kb_document");
     }

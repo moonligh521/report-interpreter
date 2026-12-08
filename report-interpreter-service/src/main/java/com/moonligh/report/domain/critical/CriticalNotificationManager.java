@@ -27,10 +27,12 @@ public final class CriticalNotificationManager {
 
     private final CriticalEventStore store;
     private final int maxAttempts;
+    private final String escalationPolicyVersion;
 
-    public CriticalNotificationManager(CriticalEventStore store, int maxAttempts) {
+    public CriticalNotificationManager(CriticalEventStore store, int maxAttempts, String escalationPolicyVersion) {
         this.store = store;
         this.maxAttempts = maxAttempts;
+        this.escalationPolicyVersion = escalationPolicyVersion;
     }
 
     /**
@@ -51,7 +53,8 @@ public final class CriticalNotificationManager {
         NotificationStatus initial = deliverable ? NotificationStatus.PENDING : NotificationStatus.PENDING_REVIEW;
         CriticalNotificationOutboxRow outbox = new CriticalNotificationOutboxRow(
                 "obx_" + UUID.randomUUID().toString().replace("-", ""), eventId, initial.name(),
-                DEFAULT_CHANNEL, "notify:" + key + ":" + DEFAULT_CHANNEL, 0, null, null, null, null);
+                DEFAULT_CHANNEL, "notify:" + key + ":" + DEFAULT_CHANNEL, 0, null, null, null, null,
+                this.escalationPolicyVersion);
         store.insertOutbox(outbox);
         return new RegisteredCriticalEvent(event, outbox, true);
     }
@@ -150,9 +153,29 @@ public final class CriticalNotificationManager {
         }
         CriticalNotificationOutboxRow updated = new CriticalNotificationOutboxRow(
                 row.outboxId(), row.eventId(), target.name(), row.deliveryChannel(), row.idempotencyKey(),
-                attempts, nextRetryAt, lastErrorCode, deliveredAt, acknowledgedAt);
+                attempts, nextRetryAt, lastErrorCode, deliveredAt, acknowledgedAt,
+                row.escalationPolicyVersion());
         store.updateOutbox(updated);
         return updated;
+    }
+
+    public CriticalNotificationOutboxRow compensate(String outboxId, boolean force) {
+        CriticalNotificationOutboxRow row = require(outboxId);
+        NotificationStatus current = NotificationStatus.valueOf(row.notificationStatus());
+        return switch (current) {
+            case PENDING -> row;
+            case ESCALATED -> save(row, NotificationStatus.PENDING, 0, null, row.lastErrorCode(),
+                    row.deliveredAt(), row.acknowledgedAt());
+            case FAILED, RETRYING -> {
+                if (!force) {
+                    throw new BusinessException(ErrorCode.PARAM_INVALID, "仍在重试中，需 force 才能补偿");
+                }
+                yield save(row, NotificationStatus.PENDING, 0, null, row.lastErrorCode(),
+                        row.deliveredAt(), row.acknowledgedAt());
+            }
+            case ACCEPTED, ACKNOWLEDGED, SENDING, PENDING_REVIEW, DETECTED ->
+                    throw new BusinessException(ErrorCode.PARAM_INVALID, "当前状态不可补偿: " + current);
+        };
     }
 
     /** 同一危急事实：同报告、同项目、同方向、同数值。跨 parseVersion 重解析不重复建事件。 */

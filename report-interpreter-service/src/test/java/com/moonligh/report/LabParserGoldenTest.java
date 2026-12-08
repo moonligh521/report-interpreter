@@ -56,7 +56,7 @@ class LabParserGoldenTest {
                 mvc, account, ReportTestSupport.uniq("k"), "LAB_PANEL",
                 ReportTestSupport.labFile(ReportTestSupport.golden("lab-panel-basic.lab.txt")));
         assertEquals(200, created.path("code").asInt());
-        // 规则自动执行后状态为规则出口；该夹具无身份行 → NEED_MANUAL_REVIEW。
+        // 规则自动执行后状态为规则出口；此处未传期望姓名，身份无法核对 → NEED_MANUAL_REVIEW。
         assertEquals("NEED_MANUAL_REVIEW", created.path("data").path("status").asText());
         assertEquals(1, created.path("data").path("parseVersion").asInt());
 

@@ -40,6 +40,38 @@ consult:
 
 report:
   display-name: report-interpreter
+  shadow:
+    enabled: false
+  ops:
+    critical-dispatch:
+      enabled: true
+      fixed-delay-ms: 30000
+      limit: 100
+    archive-dispatch:
+      enabled: true
+      fixed-delay-ms: 30000
+      limit: 100
+  clinical-facts:
+    patient-facts-adapter: fake
+    identity:
+      base-url: ""
+      connect-timeout-ms: 1000
+      read-timeout-ms: 2000
+    catalog:
+      adapter: fake
+      active-version: builtin-v1
+  interpretation:
+    model-adapter: fake
+    allow-degraded: true
+    max-attempts: 2
+    llm:
+      base-url: ""
+      api-key: ""
+      model: gpt-4o-mini
+      connect-timeout-ms: 2000
+      read-timeout-ms: 30000
+      prompt-version: prompt-v1
+      max-completion-tokens: 2048
 
 management:
   endpoints:

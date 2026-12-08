@@ -4,6 +4,31 @@
 
 ## [Unreleased]
 
+### Notes
+
+- 无未发布变更。
+
+## [1.0.0] - 2026-12-08
+
+### Added
+
+- shadow-gate：`report.shadow.enabled` 禁止危急/档案 Http Sender；影子运行文档包（样本、抽检、运行记录、放行判定）与核心夹具自动覆盖（SG-1～SG-6）。
+- ops-hardening：危急/档案 Outbox 双路定时调度、Micrometer 状态计数与终态 WARN、生产 DDL 对照清单（OH-1～OH-6）。
+- archive-his：档案 Outbox Fake/Http Sender；internal `dispatch-due`；Http POST `ArchiveOutboxMessageV2`（AH-1～AH-6）。
+- critical-channel：危急 Outbox 钉死 `escalationPolicyVersion`；Fake/Http Sender；internal `dispatch-due`/`compensate`（CC-1～CC-6）。
+- kb-release：DRAFT→PUBLISHED→RETIRED；`report_kb_review_event`；internal publish/retire；详情 `evidenceWithdrawn`（KR-1～KR-6）。
+- real-llm：OpenAI 兼容 `HttpOpenAiInterpretationModel`；`model-adapter=fake|http-openai`；草稿 JSON 契约；Guard 主权不变（RL-1～RL-6）。
+- clinical-facts：`PatientFactsPort`（Fake / HttpIdentity）+ `ClinicalCatalogPort`（版本化危急/分层参考）；规则链去掉写死 `UNKNOWN`。
+- 规则摘要审计字段：`facts_source` / `catalog_version` / `facts_incomplete`；CF-1～CF-6。
+- real-parse：`DocumentExtractionPort` + 版本化 `ExtractedDocument`；`PdfTextLayerProbe` / `NativePdfParser` / `OcrLayoutParser`（整份单路）。
+- Fake（默认）与 Http（可配）抽取适配器；页/文档质量门禁；`report_parse_manifest`；仅 PASSED 可 active 并同事务跑规则。
+- RP-1～RP-8 验收；损坏 PDF/图片不再静默 `CREATED`（对外 4102）。
+
+### Notes
+
+- `1.0.0` 为 V1.0 **工程线发布**（`feature-V1.0-20261120` → `release-V1.0-20261208` → `master`），verify **408**。
+- 人工批准合入 `master` 并打标签；**不等于**已完成院内真实患者抽检归档。生产启用 Http 下游前须自行完成影子抽检归档与配置评审。
+
 ## [0.3.0] - 2026-11-19
 
 ### Added

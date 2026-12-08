@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.moonligh.consult.framework.ErrorCode;
 import com.moonligh.consult.security.AuthTokens;
-import com.moonligh.report.SwitchableModelConfig.SwitchableInterpretationModel;
+import com.moonligh.report.infrastructure.model.SwitchableInterpretationModel;
 import com.moonligh.report.domain.interpret.ClaimedStatus;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;

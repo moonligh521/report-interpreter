@@ -29,8 +29,22 @@ consult:
 
 report:
   display-name: report-interpreter-test
+  ops:
+    critical-dispatch:
+      enabled: false
+    archive-dispatch:
+      enabled: false
   parse:
     allow-text-fixture: true
+  clinical-facts:
+    patient-facts-adapter: fake
+    catalog:
+      adapter: fake
+      active-version: builtin-v1
+  interpretation:
+    model-adapter: fake
+    llm:
+      prompt-version: prompt-v1
 
 management:
   endpoints:

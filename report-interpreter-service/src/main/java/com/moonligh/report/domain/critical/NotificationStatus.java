@@ -24,10 +24,11 @@ public enum NotificationStatus {
             case PENDING_REVIEW -> Set.of(PENDING, ESCALATED);
             case PENDING -> Set.of(SENDING);
             case SENDING -> Set.of(ACCEPTED, FAILED);
-            case FAILED -> Set.of(RETRYING, ESCALATED);
-            case RETRYING -> Set.of(SENDING, ESCALATED);
+            case FAILED -> Set.of(RETRYING, ESCALATED, PENDING);
+            case RETRYING -> Set.of(SENDING, ESCALATED, PENDING);
             case ACCEPTED -> Set.of(ACKNOWLEDGED, ESCALATED);
-            case ACKNOWLEDGED, ESCALATED -> Set.of();
+            case ACKNOWLEDGED -> Set.of();
+            case ESCALATED -> Set.of(PENDING);
         };
     }
 

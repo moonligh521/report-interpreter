@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS report_critical_notification_outbox (
   last_error_code      VARCHAR(64),
   delivered_at         TIMESTAMP(3),
   acknowledged_at      TIMESTAMP(3),
+  escalation_policy_version VARCHAR(32) NOT NULL,
   created_at           TIMESTAMP(3) NOT NULL,
   updated_at           TIMESTAMP(3) NOT NULL,
   CONSTRAINT uk_critical_outbox_idem UNIQUE (idempotency_key)
@@ -157,6 +158,9 @@ CREATE TABLE IF NOT EXISTS report_rule_summary (
   archive_blocked         TINYINT      NOT NULL,
   safe_normal_allowed     TINYINT      NOT NULL,
   block_code              INT,
+  facts_source            VARCHAR(32),
+  catalog_version         VARCHAR(64),
+  facts_incomplete        TINYINT      NOT NULL DEFAULT 1,
   created_at              TIMESTAMP(3) NOT NULL,
   PRIMARY KEY (report_id, parse_version)
 );
@@ -182,6 +186,18 @@ CREATE TABLE IF NOT EXISTS report_kb_chunk (
   indicator_code   VARCHAR(32),
   specialty        VARCHAR(32),
   url              VARCHAR(512)
+);
+
+CREATE TABLE IF NOT EXISTS report_kb_review_event (
+  event_id      VARCHAR(64)  NOT NULL PRIMARY KEY,
+  doc_id        VARCHAR(64)  NOT NULL,
+  action        VARCHAR(16)  NOT NULL,
+  from_status   VARCHAR(16)  NOT NULL,
+  to_status     VARCHAR(16)  NOT NULL,
+  reviewed_by   VARCHAR(128) NOT NULL,
+  review_note   VARCHAR(512) NOT NULL,
+  reason        VARCHAR(512),
+  created_at    TIMESTAMP(3) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS report_interpretation (
@@ -257,4 +273,29 @@ CREATE TABLE IF NOT EXISTS report_archive_record (
   identity_status    VARCHAR(16)  NOT NULL,
   indicator_count    INT          NOT NULL,
   created_at         TIMESTAMP(3) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS report_parse_manifest (
+  id                          VARCHAR(64)   NOT NULL PRIMARY KEY,
+  report_id                   VARCHAR(64)   NOT NULL,
+  document_hash               VARCHAR(64)   NOT NULL,
+  parse_version               INT           NOT NULL,
+  parser_type                 VARCHAR(32)   NOT NULL,
+  parser_version              VARCHAR(32)   NOT NULL,
+  extraction_engine           VARCHAR(64),
+  extraction_engine_version   VARCHAR(32),
+  extraction_schema_version   VARCHAR(32),
+  total_page_count            INT           NOT NULL,
+  successful_page_count       INT           NOT NULL,
+  failed_page_count           INT           NOT NULL,
+  quality_status              VARCHAR(32)   NOT NULL,
+  quality_issues_json         CLOB          NOT NULL,
+  extracted_artifact_ref      VARCHAR(512),
+  structured_artifact_ref     VARCHAR(512),
+  probe_decision              VARCHAR(32),
+  probe_reasons_json          CLOB,
+  failure_stage               VARCHAR(64),
+  detail_code                 VARCHAR(64),
+  created_at                  TIMESTAMP(3)  NOT NULL,
+  CONSTRAINT uk_parse_manifest_version UNIQUE (report_id, parse_version)
 );
