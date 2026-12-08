@@ -15,10 +15,15 @@ public class ArchiveOutboxScheduler {
 
     private final ArchiveOutboxService archive;
     private final ReportProperties properties;
+    private final OutboxDispatchObserver observer;
 
-    public ArchiveOutboxScheduler(ArchiveOutboxService archive, ReportProperties properties) {
+    public ArchiveOutboxScheduler(
+            ArchiveOutboxService archive,
+            ReportProperties properties,
+            OutboxDispatchObserver observer) {
         this.archive = archive;
         this.properties = properties;
+        this.observer = observer;
     }
 
     @Scheduled(fixedDelayString = "${report.ops.archive-dispatch.fixed-delay-ms:30000}")
@@ -28,7 +33,7 @@ public class ArchiveOutboxScheduler {
             return;
         }
         try {
-            archive.dispatchDue(clamp(config.getLimit()));
+            observer.observeArchive(archive.dispatchDue(clamp(config.getLimit())));
         } catch (RuntimeException exception) {
             LOG.error("archive outbox schedule failed", exception);
         }

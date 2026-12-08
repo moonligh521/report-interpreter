@@ -17,10 +17,15 @@ public class CriticalOutboxScheduler {
 
     private final CriticalNotificationService critical;
     private final ReportProperties properties;
+    private final OutboxDispatchObserver observer;
 
-    public CriticalOutboxScheduler(CriticalNotificationService critical, ReportProperties properties) {
+    public CriticalOutboxScheduler(
+            CriticalNotificationService critical,
+            ReportProperties properties,
+            OutboxDispatchObserver observer) {
         this.critical = critical;
         this.properties = properties;
+        this.observer = observer;
     }
 
     @Scheduled(fixedDelayString = "${report.ops.critical-dispatch.fixed-delay-ms:30000}")
@@ -30,7 +35,7 @@ public class CriticalOutboxScheduler {
             return;
         }
         try {
-            critical.dispatchDue(Instant.now(), clamp(config.getLimit()));
+            observer.observeCritical(critical.dispatchDue(Instant.now(), clamp(config.getLimit())));
         } catch (RuntimeException exception) {
             LOG.error("critical outbox schedule failed", exception);
         }
