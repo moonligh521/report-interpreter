@@ -29,6 +29,11 @@ consult:
 
 report:
   display-name: report-interpreter-test
+  ops:
+    critical-dispatch:
+      enabled: false
+    archive-dispatch:
+      enabled: false
   parse:
     allow-text-fixture: true
   clinical-facts:

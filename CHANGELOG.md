@@ -6,6 +6,7 @@
 
 ### Added
 
+- ops-hardening：危急/档案 Outbox 双路定时调度、Micrometer 状态计数与终态 WARN、生产 DDL 对照清单（OH-1～OH-6）。
 - archive-his：档案 Outbox Fake/Http Sender；internal `dispatch-due`；Http POST `ArchiveOutboxMessageV2`（AH-1～AH-6）。
 - critical-channel：危急 Outbox 钉死 `escalationPolicyVersion`；Fake/Http Sender；internal `dispatch-due`/`compensate`（CC-1～CC-6）。
 - kb-release：DRAFT→PUBLISHED→RETIRED；`report_kb_review_event`；internal publish/retire；详情 `evidenceWithdrawn`（KR-1～KR-6）。
@@ -18,7 +19,7 @@
 
 ### Notes
 
-- real-parse / clinical-facts / real-llm / kb-release / critical-channel / archive-his 均为临床放行工程线里程碑，**不等于**临床放行；不打 `V1.0.0`。
+- real-parse / clinical-facts / real-llm / kb-release / critical-channel / archive-his / ops-hardening 均为临床放行工程线里程碑，**不等于**临床放行；不打 `V1.0.0`。
 
 ## [0.3.0] - 2026-11-19
 
