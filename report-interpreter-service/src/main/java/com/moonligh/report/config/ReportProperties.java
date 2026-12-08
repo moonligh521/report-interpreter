@@ -366,12 +366,63 @@ public class ReportProperties {
         /** 单条档案最大投递次数，用尽后进入 DEAD，只能经补偿接口拉回。 */
         private int maxAttempts = 5;
 
+        /** fake | http */
+        private String senderAdapter = "fake";
+
+        private final Http http = new Http();
+
         public int getMaxAttempts() {
             return maxAttempts;
         }
 
         public void setMaxAttempts(int maxAttempts) {
             this.maxAttempts = maxAttempts;
+        }
+
+        public String getSenderAdapter() {
+            return senderAdapter;
+        }
+
+        public void setSenderAdapter(String senderAdapter) {
+            this.senderAdapter = senderAdapter;
+        }
+
+        public Http getHttp() {
+            return http;
+        }
+
+        /** report.archive.http.*：Http Sender 下游。 */
+        public static class Http {
+
+            private String baseUrl = "";
+
+            private long connectTimeoutMs = 2_000;
+
+            private long readTimeoutMs = 5_000;
+
+            public String getBaseUrl() {
+                return baseUrl;
+            }
+
+            public void setBaseUrl(String baseUrl) {
+                this.baseUrl = baseUrl;
+            }
+
+            public long getConnectTimeoutMs() {
+                return connectTimeoutMs;
+            }
+
+            public void setConnectTimeoutMs(long connectTimeoutMs) {
+                this.connectTimeoutMs = connectTimeoutMs;
+            }
+
+            public long getReadTimeoutMs() {
+                return readTimeoutMs;
+            }
+
+            public void setReadTimeoutMs(long readTimeoutMs) {
+                this.readTimeoutMs = readTimeoutMs;
+            }
         }
     }
 
