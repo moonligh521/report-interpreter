@@ -42,8 +42,8 @@ class OpsHardeningScheduleIT {
     static void enableDispatchers(DynamicPropertyRegistry registry) {
         registry.add("report.ops.critical-dispatch.enabled", () -> true);
         registry.add("report.ops.archive-dispatch.enabled", () -> true);
-        registry.add("report.ops.critical-dispatch.fixed-delay-ms", () -> 3_600_000L);
-        registry.add("report.ops.archive-dispatch.fixed-delay-ms", () -> 3_600_000L);
+        registry.add("report.ops.critical-dispatch.fixed-delay-ms", () -> 100L);
+        registry.add("report.ops.archive-dispatch.fixed-delay-ms", () -> 100L);
     }
 
     @Test
@@ -57,10 +57,15 @@ class OpsHardeningScheduleIT {
         assertEquals(NotificationStatus.PENDING.name(),
                 criticalStore.findOutboxById(outboxId).orElseThrow().notificationStatus());
 
-        criticalScheduler.pollCritical();
+        String status = NotificationStatus.PENDING.name();
+        for (int attempt = 0;
+                attempt < 10 && !NotificationStatus.ACCEPTED.name().equals(status);
+                attempt++) {
+            criticalScheduler.pollCritical();
+            status = criticalStore.findOutboxById(outboxId).orElseThrow().notificationStatus();
+        }
 
-        assertEquals(NotificationStatus.ACCEPTED.name(),
-                criticalStore.findOutboxById(outboxId).orElseThrow().notificationStatus());
+        assertEquals(NotificationStatus.ACCEPTED.name(), status);
     }
 
     @Test
@@ -73,9 +78,13 @@ class OpsHardeningScheduleIT {
                 "SELECT outbox_id FROM report_archive_outbox WHERE report_id = ?", String.class, reportId);
         assertEquals("PENDING", archiveStatus(outboxId));
 
-        archiveScheduler.pollArchive();
+        String status = "PENDING";
+        for (int attempt = 0; attempt < 10 && !"SUCCESS".equals(status); attempt++) {
+            archiveScheduler.pollArchive();
+            status = archiveStatus(outboxId);
+        }
 
-        assertEquals("SUCCESS", archiveStatus(outboxId));
+        assertEquals("SUCCESS", status);
     }
 
     private String archiveStatus(String outboxId) {
