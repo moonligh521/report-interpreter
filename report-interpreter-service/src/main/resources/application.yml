@@ -40,6 +40,8 @@ consult:
 
 report:
   display-name: report-interpreter
+  shadow:
+    enabled: false
   ops:
     critical-dispatch:
       enabled: true

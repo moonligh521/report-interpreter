@@ -44,6 +44,10 @@ public class CriticalNotificationConfig {
             HttpCriticalNotificationSender http) {
         String adapter = properties.getCritical().getSenderAdapter();
         if ("http".equalsIgnoreCase(adapter)) {
+            if (properties.getShadow().isEnabled()) {
+                throw new IllegalStateException(
+                        "report.shadow.enabled forbids http sender-adapter for critical");
+            }
             String base = properties.getCritical().getHttp().getBaseUrl();
             if (base == null || base.isBlank()) {
                 throw new IllegalStateException(
