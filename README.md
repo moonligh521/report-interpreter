@@ -126,9 +126,8 @@ mvn -B -pl report-interpreter-service -am spring-boot:run
 ```text
 report-interpreter-api/       对外契约（DTO / 消息）
 report-interpreter-service/   解析、规则、解读、Outbox、调度
-docs/工程/                    分支、清单、DDL、影子归档
-docs/superpowers/specs/       设计规格
-docs/superpowers/plans/       实施计划
+docs/工程/                    分支、DDL、影子门禁与归档
+docs/superpowers/specs/       最终架构方案（1.3 Final）
 ```
 
 包名 `com.moonligh.report`。分层：`controller` / `service` / `domain` / `infrastructure`。SQL 只走 MyBatis XML；业务禁止用 Map 当契约。
@@ -146,7 +145,7 @@ docs/superpowers/plans/       实施计划
 
 - 完整方案：[AI报告解读企业级完整方案](docs/superpowers/specs/2026-11-18-AI报告解读企业级完整方案-design.md)
 - 工程对齐：[企业规范对齐.md](docs/工程/企业规范对齐.md)、[分支与版本.md](docs/工程/分支与版本.md)
-- V1.0 清单与归档：[V1.0后续步骤清单.md](docs/工程/V1.0后续步骤清单.md)
+- 影子归档：[放行判定.md](docs/工程/影子运行/放行判定.md)、[归档/V1.0.0-20261208](docs/工程/影子运行/归档/V1.0.0-20261208/放行结论.md)
 
 实现以代码为准。文档不构成医疗或法律意见。
 

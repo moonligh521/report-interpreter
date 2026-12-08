@@ -11,6 +11,9 @@ out/
 config/application-local.yml
 .worktrees/
 
+# Agent / SDD scratch (never commit)
+.superpowers/
+
 # Logs and local env
 *.log
 logs/
