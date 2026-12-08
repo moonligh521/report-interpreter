@@ -191,7 +191,7 @@ mvn -B verify
 - `docs/工程/V1.0后续步骤清单.md` 勾选 M1  
 - Spec §8 勾选完成  
 
-- [ ] **Step 3: 合入推送**
+- [x] **Step 3: 合入推送**
 
 ```bash
 git checkout feature-V1.0-20261120
@@ -200,7 +200,7 @@ git push -u origin feature-V1.0-20261120
 git push -u origin feature-V1.0-20261120-archive-his
 ```
 
-- [ ] **Step 4: Commit 文档（若需要）**
+- [x] **Step 4: Commit 文档（若需要）**
 
 ```bash
 git commit -m "docs: 标记 archive-his 已合入版本线"
@@ -212,7 +212,7 @@ git commit -m "docs: 标记 archive-his 已合入版本线"
 
 - [x] 规格终冻确认  
 - [x] Task 1～4 完成；verify 绿  
-- [ ] 合入版本线；**不**宣称临床放行  
+- [x] 合入版本线；**不**宣称临床放行  
 
 ## Spec coverage（自检）
 
