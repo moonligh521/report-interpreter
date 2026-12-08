@@ -5,18 +5,23 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -52,6 +57,30 @@ class ShadowGateConfigTest {
         IllegalStateException ex = assertThrows(IllegalStateException.class, () -> criticalSender(props));
         assertTrue(ex.getMessage().contains("report.shadow.enabled"));
         assertTrue(ex.getMessage().contains("critical"));
+    }
+
+    /**
+     * SG-1：shadow + critical http（base-url 已设）时应用上下文启动失败，失败链含 shadow 闸，而不是空白 base-url。
+     */
+    @Test
+    void shadowHttpCriticalFailsApplicationStartup() {
+        SpringApplication application = new SpringApplication(ReportInterpreterApplication.class);
+        application.setAdditionalProfiles("test");
+        application.setWebApplicationType(WebApplicationType.SERVLET);
+        AtomicReference<ConfigurableApplicationContext> started = new AtomicReference<>();
+        RuntimeException failure = assertThrows(RuntimeException.class, () -> {
+            ConfigurableApplicationContext context = application.run(
+                    "--server.port=0",
+                    "--report.shadow.enabled=true",
+                    "--report.critical.sender-adapter=http",
+                    "--report.critical.http.base-url=http://127.0.0.1:9",
+                    "--report.archive.sender-adapter=fake");
+            started.set(context);
+        });
+        if (started.get() != null) {
+            started.get().close();
+        }
+        assertShadowCriticalGate(failure);
     }
 
     @Test
@@ -112,6 +141,22 @@ class ShadowGateConfigTest {
             assertInstanceOf(FakeCriticalNotificationSender.class, criticalNotificationSender);
             assertFalse(archiveSender instanceof HttpArchiveSender);
         }
+    }
+
+    private static void assertShadowCriticalGate(Throwable failure) {
+        Throwable cursor = failure;
+        int depth = 0;
+        while (cursor != null && depth < 20) {
+            if (cursor instanceof IllegalStateException ex && ex.getMessage() != null
+                    && ex.getMessage().contains("report.shadow.enabled")
+                    && ex.getMessage().contains("critical")) {
+                assertFalse(ex.getMessage().contains("base-url"), ex.getMessage());
+                return;
+            }
+            cursor = cursor.getCause();
+            depth++;
+        }
+        fail("cause chain missing shadow-gate IllegalStateException: " + failure);
     }
 
     private static ReportProperties props(boolean shadow, String criticalAdapter, String archiveAdapter) {
