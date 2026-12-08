@@ -2,6 +2,7 @@ package com.moonligh.report.infrastructure.critical;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -68,13 +69,20 @@ public final class HttpCriticalNotificationSender implements CriticalNotificatio
     private static URI notifyUri(String baseUrl) {
         String base = baseUrl == null ? "" : baseUrl.trim();
         URI uri = URI.create(base);
-        if (uri.getPath() == null || uri.getPath().isEmpty()) {
-            return URI.create(trimSlash(base) + "/");
+        if (uri.getPath() != null && !uri.getPath().isEmpty()) {
+            return uri;
         }
-        return uri;
-    }
-
-    private static String trimSlash(String baseUrl) {
-        return baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        try {
+            return new URI(
+                    uri.getScheme(),
+                    uri.getUserInfo(),
+                    uri.getHost(),
+                    uri.getPort(),
+                    "/",
+                    uri.getQuery(),
+                    uri.getFragment());
+        } catch (URISyntaxException e) {
+            throw new IllegalArgumentException("invalid critical notify base-url", e);
+        }
     }
 }

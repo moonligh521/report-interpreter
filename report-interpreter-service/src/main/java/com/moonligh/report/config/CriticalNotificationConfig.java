@@ -12,7 +12,7 @@ import com.moonligh.report.infrastructure.critical.FakeCriticalNotificationSende
 import com.moonligh.report.infrastructure.critical.HttpCriticalNotificationSender;
 
 /**
- * 危急通知通道装配：默认 Fake；可切 http。http 且 base-url 空白时装配失败，禁止 silent Fake 回落。
+ * 危急通知通道装配：仅显式 fake（默认）或 http。http 且 base-url 空白时装配失败；未知 adapter 禁止 silent Fake 回落。
  */
 @Configuration
 public class CriticalNotificationConfig {
@@ -42,7 +42,8 @@ public class CriticalNotificationConfig {
             ReportProperties properties,
             FakeCriticalNotificationSender fake,
             HttpCriticalNotificationSender http) {
-        if ("http".equalsIgnoreCase(properties.getCritical().getSenderAdapter())) {
+        String adapter = properties.getCritical().getSenderAdapter();
+        if ("http".equalsIgnoreCase(adapter)) {
             String base = properties.getCritical().getHttp().getBaseUrl();
             if (base == null || base.isBlank()) {
                 throw new IllegalStateException(
@@ -50,6 +51,10 @@ public class CriticalNotificationConfig {
             }
             return http;
         }
-        return fake;
+        if ("fake".equalsIgnoreCase(adapter)) {
+            return fake;
+        }
+        throw new IllegalStateException(
+                "unsupported report.critical.sender-adapter: " + adapter);
     }
 }

@@ -106,6 +106,17 @@ class HttpCriticalNotificationSenderTest {
     }
 
     @Test
+    void emptyPathPreservesQueryOnNotifyUri() {
+        props.getCritical().getHttp().setBaseUrl("http://127.0.0.1:" + server.port() + "?token=abc");
+        sender = new HttpCriticalNotificationSender(
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build(), props);
+        server.stubFor(post(urlEqualTo("/?token=abc")).willReturn(aResponse().withStatus(200)));
+        DeliveryResult result = sender.send(sampleMessage());
+        assertTrue(result.accepted());
+        server.verify(postRequestedFor(urlEqualTo("/?token=abc")));
+    }
+
+    @Test
     void defaultAdapterSelectsFake() {
         ReportProperties defaults = new ReportProperties();
         CriticalNotificationConfig config = new CriticalNotificationConfig();
