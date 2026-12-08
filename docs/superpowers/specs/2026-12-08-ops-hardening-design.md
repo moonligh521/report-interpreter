@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 状态 | **待你审阅终冻（方案 1 · 双 @Scheduled + 指标/日志 + DDL 清单）** |
+| 状态 | **已终冻（方案 1 · 双 @Scheduled + 指标/日志 + DDL 清单）** |
 | 评审 | 架构 / 配置·观测·DDL / 错误与验收分段确认 |
 | 日期 | 2026-12-08 |
 | 基线 | `feature-V1.0-20261120`（含 critical-channel / archive-his） |
@@ -10,7 +10,7 @@
 | 任务分支 | `feature-V1.0-20261120-ops-hardening` |
 | 上位方案 | `docs/superpowers/specs/2026-11-18-AI报告解读企业级完整方案-design.md` |
 | 清单 | `docs/工程/V1.0后续步骤清单.md` M2 |
-| 计划 | `docs/superpowers/plans/feature-V1.0-20261208-ops-hardening.md`（审阅后撰写） |
+| 计划 | `docs/superpowers/plans/feature-V1.0-20261208-ops-hardening.md` |
 
 ## 0. 企业级平衡原则
 
@@ -132,8 +132,8 @@
 
 ## 8. 完成定义
 
-- [ ] 本文终冻  
-- [ ] 计划一致  
+- [x] 本文终冻  
+- [x] 计划一致  
 - [ ] OH-1～OH-6 + verify 绿  
 - [ ] 合入版本线；不打 `V1.0.0`  
 
