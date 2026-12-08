@@ -25,6 +25,8 @@ public class ReportProperties {
 
     private final Ops ops = new Ops();
 
+    private final Shadow shadow = new Shadow();
+
     public Interpretation getInterpretation() {
         return interpretation;
     }
@@ -43,6 +45,10 @@ public class ReportProperties {
 
     public Ops getOps() {
         return ops;
+    }
+
+    public Shadow getShadow() {
+        return shadow;
     }
 
     public String getDisplayName() {
@@ -655,6 +661,20 @@ public class ReportProperties {
             public void setLimit(int limit) {
                 this.limit = limit;
             }
+        }
+    }
+
+    /** report.shadow.*：影子运行。开启后禁止 critical/archive 使用 http Sender。 */
+    public static class Shadow {
+
+        private boolean enabled = false;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
         }
     }
 }

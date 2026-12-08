@@ -52,6 +52,10 @@ public class ArchiveConfig {
             HttpArchiveSender http) {
         String adapter = properties.getArchive().getSenderAdapter();
         if ("http".equalsIgnoreCase(adapter)) {
+            if (properties.getShadow().isEnabled()) {
+                throw new IllegalStateException(
+                        "report.shadow.enabled forbids http sender-adapter for archive");
+            }
             String base = properties.getArchive().getHttp().getBaseUrl();
             if (base == null || base.isBlank()) {
                 throw new IllegalStateException(
