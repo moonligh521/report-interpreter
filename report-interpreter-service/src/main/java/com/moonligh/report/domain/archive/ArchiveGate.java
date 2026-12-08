@@ -9,9 +9,13 @@ import com.moonligh.report.domain.rule.IdentityStatus;
 public final class ArchiveGate {
 
     public enum Decision {
+        /** 允许写入档案投递队列。 */
         ALLOWED,
+        /** 身份不是相符，不能归档。 */
         BLOCKED_IDENTITY,
+        /** 规则拦住了归档。 */
         BLOCKED_RULES,
+        /** 解读还没完成。 */
         INTERPRETATION_NOT_COMPLETED
     }
 

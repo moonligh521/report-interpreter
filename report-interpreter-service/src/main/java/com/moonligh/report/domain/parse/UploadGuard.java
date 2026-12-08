@@ -77,6 +77,11 @@ public final class UploadGuard {
 
     /** 文件种类。 */
     public enum Kind {
-        PDF, IMAGE, TEXT_FIXTURE
+        /** PDF 文件。 */
+        PDF,
+        /** 图片文件。 */
+        IMAGE,
+        /** 测试用的纯文本样例。 */
+        TEXT_FIXTURE
     }
 }

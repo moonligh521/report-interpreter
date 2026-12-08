@@ -4,6 +4,7 @@ package com.moonligh.report.domain.interpret;
  * 单块校验结果。严重度：SAFETY_VIOLATION > CONFLICT > UNSUPPORTED > RETRYABLE > VALID。
  */
 public enum ValidationStatus {
+    /** 通过校验，可以外发。 */
     VALID(0),
     /** 可通过重新生成修复（如数值被改）。 */
     RETRYABLE(1),

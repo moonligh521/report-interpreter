@@ -7,8 +7,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
  * 不影响已登记的危急事件。
  */
 public record CorrectionPayload(
+        /** 被取代的旧解读。 */
         String supersededInterpretationId,
+        /** 新解读编号。 */
         String interpretationId,
+        /** 修订原因。 */
         String reason) implements ReportEventPayload {
 
     @Override

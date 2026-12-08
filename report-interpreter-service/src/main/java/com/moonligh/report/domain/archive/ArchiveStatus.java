@@ -8,9 +8,13 @@ import java.util.Set;
  * DEAD 为投递次数用尽，只能经补偿接口拉回 PENDING。
  */
 public enum ArchiveStatus {
+    /** 待投递。 */
     PENDING,
+    /** 投递失败，还可以重试。 */
     FAILED,
+    /** 档案侧已经收下。 */
     SUCCESS,
+    /** 次数用尽，只能经补偿重新待发。 */
     DEAD;
 
     public Set<ArchiveStatus> next() {

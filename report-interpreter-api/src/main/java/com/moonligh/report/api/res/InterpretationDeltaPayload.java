@@ -9,11 +9,17 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
  * 未通过 Guard 的块永远不会成为 DELTA（构造即拒绝）。
  */
 public record InterpretationDeltaPayload(
+        /** 解读编号。 */
         String interpretationId,
+        /** 解读块编号。 */
         String blockId,
+        /** 这块在说事实、指南还是提示。 */
         String claimType,
+        /** 块正文。 */
         String text,
+        /** 引用的依据编号。 */
         List<String> evidenceIds,
+        /** 校验结论，只允许已通过。 */
         String validationStatus) implements ReportEventPayload {
 
     /** 唯一允许外发的校验状态。 */

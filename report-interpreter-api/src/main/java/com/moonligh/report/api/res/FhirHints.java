@@ -5,7 +5,11 @@ import java.util.List;
 /**
  * 可选 FHIR 适配提示字段。本仓不实现 FHIR Server；仅供 clinical-record 等下游参考。
  */
-public record FhirHints(String resourceType, List<LoincMapping> loincMappings) {
+public record FhirHints(
+        /** 建议对应的资源类型。 */
+        String resourceType,
+        /** 规范码到 LOINC 的可选映射。 */
+        List<LoincMapping> loincMappings) {
 
     public FhirHints {
         loincMappings = loincMappings == null ? List.of() : List.copyOf(loincMappings);

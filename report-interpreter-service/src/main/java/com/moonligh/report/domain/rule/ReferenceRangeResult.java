@@ -15,8 +15,11 @@ public record ReferenceRangeResult(
 
     /** 区间来源，按优先级：原文可信区间 → 内置标准区间 → 无。 */
     public enum ReferenceSource {
+        /** 报告原文上可信的区间。 */
         REPORT_RANGE,
+        /** 系统内置的标准区间。 */
         BUILT_IN_STANDARD,
+        /** 没有可用区间。 */
         NONE
     }
 }

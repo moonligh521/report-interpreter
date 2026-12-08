@@ -8,9 +8,13 @@ import java.util.List;
  * unrecognizedRegions 未识别的文本区。
  */
 public record CriticalCoverageEvidence(
+        /** 已经处理过的页。 */
         List<Integer> pagesProcessed,
+        /** 处理失败的页。 */
         List<Integer> failedPages,
+        /** 无法归属或无法规范化的指标名。 */
         List<String> unmappedFlags,
+        /** 没能识别成指标的文本区。 */
         List<String> unrecognizedRegions) {
 
     public static final CriticalCoverageEvidence EMPTY =

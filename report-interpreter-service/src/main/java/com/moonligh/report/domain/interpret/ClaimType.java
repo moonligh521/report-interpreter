@@ -6,9 +6,14 @@ package com.moonligh.report.domain.interpret;
  * CRITICAL_ALERT / NOTICE / DISCLAIMER 为 Java 模板块，不由模型生成。
  */
 public enum ClaimType {
+    /** 复述报告数据和规则结论。 */
     FACT,
+    /** 引用知识库依据。 */
     GUIDELINE,
+    /** 危急提醒，由模板写出。 */
     CRITICAL_ALERT,
+    /** 须知，由模板写出。 */
     NOTICE,
+    /** 免责声明，由模板写出。 */
     DISCLAIMER
 }

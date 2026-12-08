@@ -9,7 +9,10 @@ package com.moonligh.report.api.res;
  * </ul>
  */
 public record ReportLifecycleRes(
+        /** 解读进度：未开始、已完成或失败。 */
         String interpretationStatus,
+        /** 档案投递进度。 */
         String archiveStatus,
+        /** 危急已读进度；通道接受不算已读。 */
         String criticalReadStatus) {
 }
