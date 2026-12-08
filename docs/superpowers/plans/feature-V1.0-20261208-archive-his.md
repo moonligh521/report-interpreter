@@ -174,7 +174,7 @@ git commit -m "test: archive-his Http 投递验收"
 
 ### Task 4: 全量回归合入（AH-5 / AH-6）
 
-- [ ] **Step 1: verify**
+- [x] **Step 1: verify**
 
 ```powershell
 $env:JAVA_HOME = "C:\Users\m1860\.jdks\jdk-21.0.13.0.2+1"
@@ -184,7 +184,7 @@ mvn -B verify
 
 记录 Tests run 总数。
 
-- [ ] **Step 2: 文档**
+- [x] **Step 2: 文档**
 
 - `CHANGELOG.md` Unreleased 增加 archive-his  
 - `docs/工程/分支与版本.md` 管线标记 + 状态段  
@@ -211,7 +211,7 @@ git commit -m "docs: 标记 archive-his 已合入版本线"
 ## 完成定义
 
 - [x] 规格终冻确认  
-- [ ] Task 1～4 完成；verify 绿  
+- [x] Task 1～4 完成；verify 绿  
 - [ ] 合入版本线；**不**宣称临床放行  
 
 ## Spec coverage（自检）
