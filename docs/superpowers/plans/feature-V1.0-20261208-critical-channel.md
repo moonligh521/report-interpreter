@@ -315,7 +315,7 @@ git commit -m "test: critical-channel Http 与 policy 钉死验收"
 
 ### Task 5: 全量回归合入（CC-5 / CC-6）
 
-- [ ] **Step 1: verify**
+- [x] **Step 1: verify**
 
 ```powershell
 $env:JAVA_HOME = "C:\Users\m1860\.jdks\jdk-21.0.13.0.2+1"
@@ -325,7 +325,7 @@ mvn -B verify
 
 Expected: BUILD SUCCESS；记录 Tests run 总数。
 
-- [ ] **Step 2: 文档**
+- [x] **Step 2: 文档**
 
 - `CHANGELOG.md` Unreleased：critical-channel 一条  
 - `docs/工程/分支与版本.md`：管线标记 kb-release 后 critical-channel 已合入 + 测数  
@@ -351,7 +351,7 @@ git commit -m "docs: 标记 critical-channel 已合入版本线"
 ## 完成定义
 
 - [x] 规格终冻确认  
-- [ ] Task 1～5 完成；verify 绿  
+- [x] Task 1～5 完成；verify 绿（370）  
 - [ ] 合入版本线；**不**宣称临床放行  
 
 ## Spec coverage（自检）
