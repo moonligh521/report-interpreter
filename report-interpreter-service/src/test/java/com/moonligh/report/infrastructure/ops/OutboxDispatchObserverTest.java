@@ -3,22 +3,17 @@ package com.moonligh.report.infrastructure.ops;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
-import com.moonligh.report.domain.critical.CriticalEventStore;
 import com.moonligh.report.infrastructure.persistence.CriticalNotificationOutboxRow;
 import com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxRow;
-import com.moonligh.report.infrastructure.persistence.ReportCriticalEventRow;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -29,7 +24,6 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 class OutboxDispatchObserverTest {
 
     private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
-    private final CriticalEventStore criticalEvents = mock(CriticalEventStore.class);
     private final ListAppender<ILoggingEvent> appender = new ListAppender<>();
     private Logger logger;
     private OutboxDispatchObserver observer;
@@ -39,7 +33,7 @@ class OutboxDispatchObserverTest {
         logger = (Logger) LoggerFactory.getLogger(OutboxDispatchObserver.class);
         appender.start();
         logger.addAppender(appender);
-        observer = new OutboxDispatchObserver(registry, criticalEvents);
+        observer = new OutboxDispatchObserver(registry);
     }
 
     @AfterEach
@@ -50,22 +44,20 @@ class OutboxDispatchObserverTest {
     }
 
     @Test
-    void criticalRowsAreCountedAndOnlyEscalatedWarnsWithReportReference() {
-        when(criticalEvents.findEventById("evt-2")).thenReturn(Optional.of(
-                new ReportCriticalEventRow("evt-2", "rpt-2", 1, "K", "HIGH", "DETECTED", Instant.EPOCH, "key")));
-
+    void criticalRowsAreCountedAndEscalatedWarnsWithEventReferenceWithoutStoppingTraversal() {
         observer.observeCritical(List.of(
                 criticalRow("obx-1", "evt-1", "ACCEPTED", null),
-                criticalRow("obx-2", "evt-2", "ESCALATED", "CRIT_DOWN")));
+                criticalRow("obx-2", "evt-2", "ESCALATED", "CRIT_DOWN"),
+                criticalRow("obx-3", "evt-3", "ACCEPTED", null)));
 
-        assertEquals(1.0, registry.get("report.outbox.dispatch")
+        assertEquals(2.0, registry.get("report.outbox.dispatch")
                 .tags("channel", "critical", "status", "accepted").counter().count());
         assertEquals(1.0, registry.get("report.outbox.dispatch")
                 .tags("channel", "critical", "status", "escalated").counter().count());
         assertFalse(appender.list.stream().anyMatch(event -> event.getFormattedMessage().contains("obx-1")));
         assertTrue(appender.list.stream().anyMatch(event -> event.getLevel() == Level.WARN
                 && event.getFormattedMessage().equals(
-                        "outbox terminal channel=critical outboxId=obx-2 ref=rpt-2 error=CRIT_DOWN")));
+                        "outbox terminal channel=critical outboxId=obx-2 ref=evt-2 error=CRIT_DOWN")));
     }
 
     @Test

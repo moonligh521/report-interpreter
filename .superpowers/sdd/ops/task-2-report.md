@@ -35,4 +35,13 @@
 
 ## 关注点
 
-危急 Outbox 行本身不含 `reportId`，因此仅在 `ESCALATED` 告警时按 `eventId` 查询事件以取得 brief 要求的 `reportId`；正常计数不增加查询。
+原实现因危急 Outbox 行不含 `reportId` 而在 `ESCALATED` 时查询事件；该关注点已由下述 review finding 修复取代。
+
+## Important review finding 修复（2026-12-08）
+
+- 危急 `ESCALATED` WARN 的 `ref` 改用 Outbox 行内 `eventId`，移除二次事件仓储查询与 `orElseThrow`。
+- `OutboxDispatchObserver` 不再依赖 `CriticalEventStore`；事件缺失不会阻止 WARN，也不会中断后续行计数。
+- 回归测试不再 mock 事件仓储，并验证 `ESCALATED` 后的行仍会被计数。
+- 测试命令（JDK 21）：
+  - `$env:JAVA_HOME="C:\Users\m1860\.jdks\jdk-21.0.13.0.2+1"; $env:Path="$env:JAVA_HOME\bin;"+$env:Path; mvn -pl report-interpreter-service -am "-Dtest=OutboxDispatchObserverTest,OutboxSchedulersTest" "-Dsurefire.failIfNoSpecifiedTests=false" test`
+  - 结果：6 tests，0 failures，0 errors，BUILD SUCCESS。

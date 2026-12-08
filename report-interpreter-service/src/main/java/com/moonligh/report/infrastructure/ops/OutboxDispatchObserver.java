@@ -8,7 +8,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.moonligh.report.domain.archive.ArchiveStatus;
-import com.moonligh.report.domain.critical.CriticalEventStore;
 import com.moonligh.report.domain.critical.NotificationStatus;
 import com.moonligh.report.infrastructure.persistence.CriticalNotificationOutboxRow;
 import com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxRow;
@@ -22,11 +21,9 @@ public class OutboxDispatchObserver {
     private static final String COUNTER_NAME = "report.outbox.dispatch";
 
     private final MeterRegistry meterRegistry;
-    private final CriticalEventStore criticalEvents;
 
-    public OutboxDispatchObserver(MeterRegistry meterRegistry, CriticalEventStore criticalEvents) {
+    public OutboxDispatchObserver(MeterRegistry meterRegistry) {
         this.meterRegistry = meterRegistry;
-        this.criticalEvents = criticalEvents;
     }
 
     public void observeCritical(List<CriticalNotificationOutboxRow> rows) {
@@ -34,11 +31,8 @@ public class OutboxDispatchObserver {
             NotificationStatus status = NotificationStatus.valueOf(row.notificationStatus());
             count("critical", status.name());
             if (status == NotificationStatus.ESCALATED) {
-                String reportId = criticalEvents.findEventById(row.eventId())
-                        .orElseThrow(() -> new IllegalStateException("critical event missing: " + row.eventId()))
-                        .reportId();
                 LOG.warn("outbox terminal channel={} outboxId={} ref={} error={}",
-                        "critical", row.outboxId(), reportId, row.lastErrorCode());
+                        "critical", row.outboxId(), row.eventId(), row.lastErrorCode());
             }
         }
     }
