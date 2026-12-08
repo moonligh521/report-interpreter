@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 状态 | **待你审阅终冻（方案 1 · 门禁包 + 薄配置闸）** |
+| 状态 | **已终冻（方案 1 · 门禁包 + 薄配置闸）** |
 | 评审 | 架构 / 配置·装配·文档 / 验收分段确认 |
 | 日期 | 2026-12-08 |
 | 基线 | `feature-V1.0-20261120`（含 ops-hardening，tip `636a320`，verify 398） |
@@ -10,7 +10,7 @@
 | 任务分支 | `feature-V1.0-20261120-shadow-gate` |
 | 上位方案 | `docs/superpowers/specs/2026-11-18-AI报告解读企业级完整方案-design.md` |
 | 清单 | `docs/工程/V1.0后续步骤清单.md` M3 |
-| 计划 | `docs/superpowers/plans/feature-V1.0-20261208-shadow-gate.md`（终冻后撰写） |
+| 计划 | `docs/superpowers/plans/feature-V1.0-20261208-shadow-gate.md` |
 | 评审工具 | **不使用 CodeRabbit**（本项目后续一律跳过） |
 
 ## 0. 企业级平衡原则
@@ -135,8 +135,8 @@ report:
 
 ## 8. 完成定义
 
-- [ ] 本文终冻  
-- [ ] 计划一致  
+- [x] 本文终冻  
+- [x] 计划一致  
 - [ ] SG-1～SG-6 + verify 绿  
 - [ ] 合入版本线；不打 `V1.0.0`  
 
