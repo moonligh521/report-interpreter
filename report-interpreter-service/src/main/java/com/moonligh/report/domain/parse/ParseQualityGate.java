@@ -16,7 +16,7 @@ public final class ParseQualityGate {
     private ParseQualityGate() {
     }
 
-    /** 兼容旧调用：未 PASSED 则抛 4102。 */
+    /** 未 PASSED 则抛 4102。 */
     public static void check(ParseResult result) {
         QualityVerdict verdict = evaluate(result);
         if (!verdict.passed()) {

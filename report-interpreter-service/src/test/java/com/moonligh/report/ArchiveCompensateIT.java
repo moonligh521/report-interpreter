@@ -11,14 +11,14 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.common.PayloadJson;
 import com.moonligh.report.domain.archive.ArchiveDeliveryResult;
 import com.moonligh.report.domain.archive.ArchiveOutboxManager;
 import com.moonligh.report.domain.archive.ArchiveSender;
 import com.moonligh.report.service.ArchiveOutboxService;
 
-/** ArchiveCompensateIT：schemaVersion=2 死信补偿后可再投递成功。 */
+/** 档案死信补偿后可再投递成功。 */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -46,11 +46,11 @@ class ArchiveCompensateIT {
 
         String outboxId = jdbc.queryForObject(
                 "SELECT outbox_id FROM report_archive_outbox WHERE report_id = ?", String.class, reportId);
-        assertEquals("2", jdbc.queryForObject(
+        assertEquals(ArchiveOutboxManager.SCHEMA_VERSION, jdbc.queryForObject(
                 "SELECT schema_version FROM report_archive_outbox WHERE outbox_id = ?", String.class, outboxId));
-        ArchiveOutboxMessageV2 msg = PayloadJson.read(jdbc.queryForObject(
+        ArchiveOutboxMessage msg = PayloadJson.read(jdbc.queryForObject(
                 "SELECT payload_json FROM report_archive_outbox WHERE outbox_id = ?", String.class, outboxId),
-                ArchiveOutboxMessageV2.class);
+                ArchiveOutboxMessage.class);
         assertEquals(ArchiveOutboxManager.SCHEMA_VERSION, msg.schemaVersion());
 
         for (int i = 0; i < 5; i++) {

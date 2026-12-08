@@ -7,6 +7,7 @@
 ### Changed
 
 - 清理过程文档与 SDD 工作区；Maven 坐标版本对齐 `1.0.0`。
+- 演进收口：档案仅保留最终 `ArchiveOutboxMessage`（schemaVersion=`1`）；临床目录仅 `builtin`；去掉 `*V2` / 双版本夹具。
 
 ## [1.0.0] - 2026-12-08
 
@@ -14,7 +15,7 @@
 
 - shadow-gate：`report.shadow.enabled` 禁止危急/档案 Http Sender；影子运行文档包（样本、抽检、运行记录、放行判定）与核心夹具自动覆盖（SG-1～SG-6）。
 - ops-hardening：危急/档案 Outbox 双路定时调度、Micrometer 状态计数与终态 WARN、生产 DDL 对照清单（OH-1～OH-6）。
-- archive-his：档案 Outbox Fake/Http Sender；internal `dispatch-due`；Http POST `ArchiveOutboxMessageV2`（AH-1～AH-6）。
+- archive-his：档案 Outbox Fake/Http Sender；internal `dispatch-due`；Http POST `ArchiveOutboxMessage`（AH-1～AH-6）。
 - critical-channel：危急 Outbox 钉死 `escalationPolicyVersion`；Fake/Http Sender；internal `dispatch-due`/`compensate`（CC-1～CC-6）。
 - kb-release：DRAFT→PUBLISHED→RETIRED；`report_kb_review_event`；internal publish/retire；详情 `evidenceWithdrawn`（KR-1～KR-6）。
 - real-llm：OpenAI 兼容 `HttpOpenAiInterpretationModel`；`model-adapter=fake|http-openai`；草稿 JSON 契约；Guard 主权不变（RL-1～RL-6）。
@@ -36,7 +37,7 @@
 - 历史趋势 API：`GET /api/report/patients/{patientId}/indicators/{canonicalCode}/trend`（可比性 T-R1/T-R2、固定免责声明 T-R3）。
 - `report_parse_result.specimen_time` 与解析落库接线（meta / 指标 `reportTime`）。
 - 报告类型：`DISCHARGE_SUMMARY` / `ENDOSCOPY_REPORT` 文本夹具解析（仍拒绝 `IMAGING_FILM` → 4101）。
-- 档案 Outbox schemaVersion=`2`：`ArchiveOutboxMessageV2`（`reportType` / `sections` / 可选 `FhirHints`）；`GET /internal/report/archive/outbox/{id}`。
+- 档案 Outbox：`ArchiveOutboxMessage`（`reportType` / `sections` / 可选 `FhirHints`）；`GET /internal/report/archive/outbox/{id}`。
 
 ### Notes
 

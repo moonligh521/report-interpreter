@@ -581,7 +581,7 @@ public class ReportProperties {
         /** fake | classpath | db */
         private String adapter = "fake";
 
-        private String activeVersion = "builtin-v1";
+        private String activeVersion = "builtin";
 
         public String getAdapter() {
             return adapter;

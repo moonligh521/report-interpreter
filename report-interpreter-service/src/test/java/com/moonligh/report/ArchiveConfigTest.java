@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.jupiter.api.Test;
 
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.config.ArchiveConfig;
 import com.moonligh.report.config.ReportProperties;
 import com.moonligh.report.domain.archive.ArchiveConsumer;
@@ -88,8 +88,8 @@ class ArchiveConfigTest {
         return HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build();
     }
 
-    private static ArchiveOutboxMessageV2 matched() {
-        return new ArchiveOutboxMessageV2(
+    private static ArchiveOutboxMessage matched() {
+        return new ArchiveOutboxMessage(
                 "ev-cfg", ArchiveOutboxManager.SCHEMA_VERSION, "rpt-cfg", "p-1", 1, "itp-cfg",
                 List.of(), "MATCHED", "LAB_PANEL", List.of(), null);
     }

@@ -23,7 +23,7 @@ import com.moonligh.report.domain.archive.ArchiveOutboxManager;
 import com.moonligh.report.domain.trend.TrendDisclaimer;
 
 /**
- * FullRegressionIT：V0.3 关键路径串联（趋势可比性 / 出院内镜 / 档案 v2 / IMAGING 仍拒）。
+ * FullRegressionIT：主路径串联（趋势可比性 / 出院内镜 / 档案 Outbox / IMAGING 仍拒）。
  * 不等同于 clinical-record 真实联调；档案仍经本仓 Outbox 幂等消费。
  */
 @SpringBootTest
@@ -59,13 +59,12 @@ class FullRegressionIT {
                 mvc, ReportTestSupport.uniq("acc-reg"), ReportTestSupport.uniq("k"), "ENDOSCOPY_REPORT", endo)
                 .path("code").asInt());
 
-        // 解读 → 档案 v2 → 趋势免责声明
+        // 解读 → 档案 Outbox → 趋势免责声明
         String account = ReportTestSupport.uniq("acc-reg-itp");
         String reportId = InterpretationTestSupport.createReport(mvc, account, "rag-alt-high.lab.txt");
         assertEquals(200, InterpretationTestSupport.trigger(mvc, account, reportId).path("code").asInt());
-        assertEquals("2", jdbc.queryForObject(
+        assertEquals(ArchiveOutboxManager.SCHEMA_VERSION, jdbc.queryForObject(
                 "SELECT schema_version FROM report_archive_outbox WHERE report_id = ?", String.class, reportId));
-        assertEquals(ArchiveOutboxManager.SCHEMA_VERSION, "2");
 
         jdbc.update("UPDATE report_parse_result SET specimen_time = TIMESTAMP '2026-05-01 08:00:00' "
                 + "WHERE report_id = ? AND active = 1", reportId);

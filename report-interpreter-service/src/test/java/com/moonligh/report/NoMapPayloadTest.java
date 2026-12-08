@@ -25,7 +25,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.moonligh.report.api.msg.ArchiveOutboxMessage;
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
 import com.moonligh.report.api.req.CompensateReq;
 import com.moonligh.report.api.res.CompensateRes;
 import com.moonligh.report.api.res.CorrectionPayload;
@@ -41,6 +40,7 @@ import com.moonligh.report.api.res.ReportLifecycleRes;
 import com.moonligh.report.api.res.ReportSseEventRes;
 import com.moonligh.report.api.res.StructuredResultPayload;
 import com.moonligh.report.common.PayloadJson;
+import com.moonligh.report.domain.archive.ArchiveOutboxManager;
 
 /** AC-D11：事件 payload / 档案消息 / 补偿契约全部强类型（sealed + record），不出现 Map。 */
 @SpringBootTest
@@ -92,7 +92,6 @@ class NoMapPayloadTest {
     void contractRecordsHaveNoMapComponents() {
         for (Class<?> c : List.of(
                 ReportSseEventRes.class, ReportEventsRes.class, ReportLifecycleRes.class, ArchiveOutboxMessage.class,
-                ArchiveOutboxMessageV2.class,
                 CompensateReq.class, CompensateRes.class, IndicatorSummary.class)) {
             assertNoMapComponents(c);
         }
@@ -141,9 +140,9 @@ class NoMapPayloadTest {
         }
         String archiveJson = jdbc.queryForObject(
                 "SELECT payload_json FROM report_archive_outbox WHERE report_id = ?", String.class, reportId);
-        ArchiveOutboxMessageV2 msg = PayloadJson.read(archiveJson, ArchiveOutboxMessageV2.class);
+        ArchiveOutboxMessage msg = PayloadJson.read(archiveJson, ArchiveOutboxMessage.class);
         assertEquals(reportId, msg.reportId());
-        assertEquals("2", msg.schemaVersion());
+        assertEquals(ArchiveOutboxManager.SCHEMA_VERSION, msg.schemaVersion());
     }
 
     @Test

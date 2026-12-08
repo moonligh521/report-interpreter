@@ -26,7 +26,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.config.ArchiveConfig;
 import com.moonligh.report.config.CriticalNotificationConfig;
 import com.moonligh.report.config.ReportProperties;
@@ -185,8 +185,8 @@ class ShadowGateConfigTest {
         return HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build();
     }
 
-    private static ArchiveOutboxMessageV2 matched() {
-        return new ArchiveOutboxMessageV2(
+    private static ArchiveOutboxMessage matched() {
+        return new ArchiveOutboxMessage(
                 "ev-shadow", ArchiveOutboxManager.SCHEMA_VERSION, "rpt-shadow", "p-1", 1, "itp-shadow",
                 List.of(), "MATCHED", "LAB_PANEL", List.of(), null);
     }

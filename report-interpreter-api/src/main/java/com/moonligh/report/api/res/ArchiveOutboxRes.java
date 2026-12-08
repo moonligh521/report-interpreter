@@ -1,6 +1,6 @@
 package com.moonligh.report.api.res;
 
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 
 /** 内部查询档案 Outbox 详情（含强类型 payload）。 */
 public record ArchiveOutboxRes(
@@ -19,5 +19,5 @@ public record ArchiveOutboxRes(
         /** 最近一次失败原因码。 */
         String lastErrorCode,
         /** 强类型消息体。 */
-        ArchiveOutboxMessageV2 payload) {
+        ArchiveOutboxMessage payload) {
 }

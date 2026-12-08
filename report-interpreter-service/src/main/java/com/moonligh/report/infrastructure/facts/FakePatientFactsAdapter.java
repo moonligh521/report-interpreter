@@ -8,7 +8,7 @@ import com.moonligh.report.domain.rule.PatientFactsPort;
 import com.moonligh.report.domain.rule.PatientFactsResolution;
 
 /**
- * 测试用人口学：约定 patientId 前缀；未知 id → UNKNOWN（与历史写死行为兼容）。
+ * 测试用人口学：约定 patientId 前缀；未知 id → UNKNOWN。
  * <ul>
  *   <li>{@code demo-adult-*} → 42 岁 M</li>
  *   <li>{@code demo-child-*} → 10 岁 F</li>

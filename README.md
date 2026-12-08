@@ -22,7 +22,7 @@
 - 解读：Fake 或 OpenAI 兼容 Http；Hybrid RAG；OutputGuard；追问与趋势 API。
 - KB：DRAFT → PUBLISHED → RETIRED；撤回证据对外可见。
 - 危急通道：Outbox 状态机、Fake/Http Sender、internal `dispatch-due` / compensate、已读确认。
-- 档案通道：V2 消息、身份门禁不可 force 越过、Fake/Http Sender、internal `dispatch-due`。
+- 档案通道：结构化消息、身份门禁不可 force 越过、Fake/Http Sender、internal `dispatch-due`。
 - 运维：双路 `@Scheduled`、Micrometer 计数、终态 WARN、生产 DDL 对照清单。
 - 影子门禁：`report.shadow.enabled` 禁 Http；公开夹具抽检与配置评审已归档。
 
@@ -89,7 +89,7 @@ flowchart TD
 
 ### 档案怎么出去
 
-解读完成后，脱敏结构化消息进档案 Outbox（schema V2）。身份不是 MATCHED、或规则阻断归档时，**不能**靠 force 补偿硬推成功。投递默认 Fake 落本仓记录；Http 打下游临床档案/HIS 适配。
+解读完成后，脱敏结构化消息进档案 Outbox。身份不是 MATCHED、或规则阻断归档时，**不能**靠 force 补偿硬推成功。投递默认 Fake 落本仓记录；Http 打下游临床档案/HIS 适配。
 
 ## 口述：投递与影子
 

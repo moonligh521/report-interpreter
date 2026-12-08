@@ -59,7 +59,7 @@ report:
       read-timeout-ms: 2000
     catalog:
       adapter: fake
-      active-version: builtin-v1
+      active-version: builtin
   interpretation:
     model-adapter: fake
     allow-degraded: true

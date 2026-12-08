@@ -23,7 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.api.res.IndicatorDto;
 import com.moonligh.report.config.ReportProperties;
 import com.moonligh.report.domain.archive.ArchiveDeliveryResult;
@@ -71,7 +71,7 @@ class HttpArchiveSenderTest {
     @Test
     void http2xxSerializesIndicatorInstantWithoutMap() {
         server.stubFor(post(urlEqualTo("/")).willReturn(aResponse().withStatus(200)));
-        ArchiveOutboxMessageV2 message = new ArchiveOutboxMessageV2(
+        ArchiveOutboxMessage message = new ArchiveOutboxMessage(
                 "ev-1", ArchiveOutboxManager.SCHEMA_VERSION, "rpt-1", "p-1", 1, "itp-1",
                 List.of(new IndicatorDto(
                         "ind-1", "K", "4.1", "mmol/L", "K", "SERUM",
@@ -126,8 +126,8 @@ class HttpArchiveSenderTest {
         server.verify(postRequestedFor(urlEqualTo("/?token=a%26b")));
     }
 
-    private static ArchiveOutboxMessageV2 sampleMessage() {
-        return new ArchiveOutboxMessageV2(
+    private static ArchiveOutboxMessage sampleMessage() {
+        return new ArchiveOutboxMessage(
                 "ev-1", ArchiveOutboxManager.SCHEMA_VERSION, "rpt-1", "p-1", 1, "itp-1",
                 List.of(), "MATCHED", "LAB_PANEL", List.of(), null);
     }

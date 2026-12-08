@@ -8,7 +8,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.api.res.ArchiveOutboxRes;
 import com.moonligh.report.api.res.FhirHints;
 import com.moonligh.report.api.res.LoincMapping;
@@ -22,7 +22,7 @@ class NoMapTrendArchiveTest {
     void newApiContractsAreRecordsWithoutMap() {
         for (Class<?> c : List.of(
                 TrendRes.class, TrendPoint.class,
-                ArchiveOutboxMessageV2.class, ArchiveOutboxRes.class,
+                ArchiveOutboxMessage.class, ArchiveOutboxRes.class,
                 FhirHints.class, LoincMapping.class)) {
             assertTrue(c.isRecord(), c.getName());
             for (RecordComponent rc : c.getRecordComponents()) {

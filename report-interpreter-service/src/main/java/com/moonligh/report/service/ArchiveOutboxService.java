@@ -9,7 +9,7 @@ import org.springframework.util.StringUtils;
 
 import com.moonligh.consult.framework.BusinessException;
 import com.moonligh.consult.framework.ErrorCode;
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.api.req.CompensateReq;
 import com.moonligh.report.api.res.ArchiveOutboxRes;
 import com.moonligh.report.api.res.CompensateRes;
@@ -29,7 +29,7 @@ import com.moonligh.report.infrastructure.persistence.ReportParseResultRow;
 
 /**
  * 档案 Outbox 的事务边界：解读完成时同事务入队、派发、补偿、内部查询。
- * 与危急通知 Outbox（CriticalNotificationService）完全独立。schemaVersion=2。
+ * 与危急通知 Outbox（CriticalNotificationService）完全独立。
  */
 @Service
 public class ArchiveOutboxService {
@@ -69,7 +69,7 @@ public class ArchiveOutboxService {
         if (sections == null) {
             sections = List.of();
         }
-        ArchiveOutboxMessageV2 message = new ArchiveOutboxMessageV2(
+        ArchiveOutboxMessage message = new ArchiveOutboxMessage(
                 eventIdOf(interpretationId), ArchiveOutboxManager.SCHEMA_VERSION, job.reportId(), job.patientId(),
                 parse.parseVersion(), interpretationId, indicators, identityStatus,
                 parse.reportType(), sections, FhirHintFactory.forIndicators(indicators));
@@ -87,7 +87,7 @@ public class ArchiveOutboxService {
             throw new BusinessException(ErrorCode.PARAM_INVALID, "outboxId 不能为空");
         }
         ReportArchiveOutboxRow row = manager.require(outboxId.strip());
-        ArchiveOutboxMessageV2 payload = PayloadJson.read(row.payloadJson(), ArchiveOutboxMessageV2.class);
+        ArchiveOutboxMessage payload = PayloadJson.read(row.payloadJson(), ArchiveOutboxMessage.class);
         return new ArchiveOutboxRes(
                 row.outboxId(), row.reportId(), row.eventId(), row.schemaVersion(), row.status(),
                 row.attemptCount(), row.lastErrorCode(), payload);

@@ -40,7 +40,7 @@ report:
     patient-facts-adapter: fake
     catalog:
       adapter: fake
-      active-version: builtin-v1
+      active-version: builtin
   interpretation:
     model-adapter: fake
     llm:

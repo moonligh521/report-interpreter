@@ -3,9 +3,11 @@ package com.moonligh.report;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +18,8 @@ import com.moonligh.report.domain.parse.ParsedIndicator;
 import com.moonligh.report.domain.rule.ApplicabilityResult;
 import com.moonligh.report.domain.rule.ApplicabilityStatus;
 import com.moonligh.report.domain.rule.ClinicalCatalog;
+import com.moonligh.report.domain.rule.CriticalLevel;
+import com.moonligh.report.domain.rule.CriticalRule;
 import com.moonligh.report.domain.rule.CriticalStatus;
 import com.moonligh.report.domain.rule.CriticalValueEngine;
 import com.moonligh.report.domain.rule.CriticalValueResult;
@@ -26,13 +30,12 @@ import com.moonligh.report.domain.rule.RuleContextResolver;
 import com.moonligh.report.domain.rule.SafetyGate;
 import com.moonligh.report.infrastructure.catalog.FakeClinicalCatalogAdapter;
 
-/** CF-2 / CF-4：UNKNOWN 不得假 NOT_CRITICAL；缺目录版本 → 4106。 */
+/** 缺人口学时 AGE 门控不得假 NOT_CRITICAL；缺目录版本 → 4106。 */
 class ClinicalFactsUnknownSafetyTest {
 
     @Test
     void missingAgeWithAgeGatedCatalogYieldsUnknownNotNotCritical() {
-        ClinicalCatalog catalog =
-                new FakeClinicalCatalogAdapter().load(FakeClinicalCatalogAdapter.VERSION_V2);
+        ClinicalCatalog catalog = ageGatedCatalog();
         CriticalValueEngine engine = new CriticalValueEngine(catalog.criticalRuleTable());
         SafetyGate gate = new SafetyGate();
         RuleContext ctx = new RuleContextResolver().resolve(
@@ -55,13 +58,16 @@ class ClinicalFactsUnknownSafetyTest {
         assertEquals(ErrorCode.REPORT_RULE_PENDING_REVIEW.getCode(), ex.getCode());
     }
 
-    @Test
-    void versionsAreSwitchable() {
-        FakeClinicalCatalogAdapter adapter = new FakeClinicalCatalogAdapter();
-        assertEquals(FakeClinicalCatalogAdapter.VERSION_V1, adapter.load(FakeClinicalCatalogAdapter.VERSION_V1).version());
-        assertEquals(FakeClinicalCatalogAdapter.VERSION_V2, adapter.load(FakeClinicalCatalogAdapter.VERSION_V2).version());
-        assertTrue(adapter.load(FakeClinicalCatalogAdapter.VERSION_V2)
-                .criticalRules().get(0).required().contains(RuleCondition.AGE));
+    private static ClinicalCatalog ageGatedCatalog() {
+        Set<RuleCondition> required = EnumSet.of(
+                RuleCondition.CANONICAL, RuleCondition.VALUE, RuleCondition.UNIT,
+                RuleCondition.SPECIMEN_TYPE, RuleCondition.FIELD_CONFIDENCE, RuleCondition.AGE);
+        List<CriticalRule> critical = List.of(
+                new CriticalRule("CRIT-K-HIGH", "fixture", "K", "SERUM", "mmol/L", CriticalLevel.HIGH,
+                        new BigDecimal("6.0"), true, required),
+                new CriticalRule("CRIT-K-LOW", "fixture", "K", "SERUM", "mmol/L", CriticalLevel.LOW,
+                        new BigDecimal("2.5"), false, required));
+        return new ClinicalCatalog("fixture", critical, List.of());
     }
 
     private static ParsedIndicator k(String value) {

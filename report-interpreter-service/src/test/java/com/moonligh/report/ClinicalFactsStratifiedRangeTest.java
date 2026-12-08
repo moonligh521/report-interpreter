@@ -22,7 +22,7 @@ import com.moonligh.report.infrastructure.catalog.FakeClinicalCatalogAdapter;
 class ClinicalFactsStratifiedRangeTest {
 
     private final ClinicalCatalog catalog =
-            new FakeClinicalCatalogAdapter().load(FakeClinicalCatalogAdapter.VERSION_V1);
+            new FakeClinicalCatalogAdapter().load(FakeClinicalCatalogAdapter.VERSION);
     private final ReferenceRangeEngine engine = new ReferenceRangeEngine(catalog.referenceRules());
     private final RuleContextResolver resolver = new RuleContextResolver();
 

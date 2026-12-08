@@ -5,19 +5,19 @@ import java.util.UUID;
 
 import com.moonligh.consult.framework.BusinessException;
 import com.moonligh.consult.framework.ErrorCode;
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.common.PayloadJson;
 import com.moonligh.report.domain.rule.IdentityStatus;
 import com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxRow;
 
 /**
  * 档案 Outbox 驱动：入队（按 eventId 幂等）→ 投递（PENDING/FAILED → SUCCESS | FAILED | DEAD）→ 补偿（DEAD → PENDING）。
- * schemaVersion=2；事务由应用服务负责。日志与异常信息不带指标内容。
+ * 事务由应用服务负责。日志与异常信息不带指标内容。
  */
 public final class ArchiveOutboxManager {
 
-    /** 档案 Outbox 载荷版本（T-R4）。 */
-    public static final String SCHEMA_VERSION = "2";
+    /** 档案 Outbox 当前载荷版本。 */
+    public static final String SCHEMA_VERSION = "1";
     public static final String ERR_IDENTITY = "IDENTITY_NOT_MATCHED";
     public static final String ERR_SENDER = "SENDER_ERROR";
 
@@ -30,7 +30,7 @@ public final class ArchiveOutboxManager {
     }
 
     /** 入队：同一 eventId 只落一行，重复入队返回已有行。 */
-    public ReportArchiveOutboxRow enqueue(ArchiveOutboxMessageV2 message) {
+    public ReportArchiveOutboxRow enqueue(ArchiveOutboxMessage message) {
         return store.findByEventId(message.eventId()).orElseGet(() -> {
             ReportArchiveOutboxRow row = new ReportArchiveOutboxRow(
                     "aob_" + UUID.randomUUID().toString().replace("-", ""), message.reportId(), message.eventId(),
@@ -55,7 +55,7 @@ public final class ArchiveOutboxManager {
         if (current != ArchiveStatus.PENDING && current != ArchiveStatus.FAILED) {
             throw new IllegalStateException("档案 Outbox 当前状态不可投递：" + current);
         }
-        ArchiveOutboxMessageV2 message = PayloadJson.read(row.payloadJson(), ArchiveOutboxMessageV2.class);
+        ArchiveOutboxMessage message = PayloadJson.read(row.payloadJson(), ArchiveOutboxMessage.class);
         int attempts = row.attemptCount() + 1;
         if (!IdentityStatus.MATCHED.name().equals(message.identityStatus())) {
             // 非 MATCHED 永不投递：直接终止，不占用重试。

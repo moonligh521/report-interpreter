@@ -16,7 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.moonligh.consult.framework.ErrorCode;
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.domain.archive.ArchiveConsumer;
 import com.moonligh.report.domain.archive.ArchiveDeliveryResult;
 import com.moonligh.report.domain.archive.ArchiveGate;
@@ -140,11 +140,11 @@ class ArchiveBlockedByIdentityTest {
     @Test
     void outboxHoldingANonMatchedMessageIsNeverSentAndDiesImmediately() {
         String reportId = ReportTestSupport.uniq("rpt-arc-nm");
-        ArchiveOutboxMessageV2 msg = new ArchiveOutboxMessageV2(
+        ArchiveOutboxMessage msg = new ArchiveOutboxMessage(
                 "arc_" + ReportTestSupport.uniq("nm"), ArchiveOutboxManager.SCHEMA_VERSION, reportId, "p-1", 1,
                 "itp_nm", List.of(), "CONFLICT", "LAB_PANEL", List.of(), null);
         ReportArchiveOutboxRow row = manager.enqueue(msg);
-        List<ArchiveOutboxMessageV2> sent = new ArrayList<>();
+        List<ArchiveOutboxMessage> sent = new ArrayList<>();
 
         ReportArchiveOutboxRow after = manager.dispatch(row.outboxId(), m -> {
             sent.add(m);
@@ -160,7 +160,7 @@ class ArchiveBlockedByIdentityTest {
     void consumerRejectsNonMatchedAndWritesNoRecord() {
         String eventId = "arc_" + ReportTestSupport.uniq("rej");
         for (String identity : List.of("CONFLICT", "MISSING")) {
-            ArchiveOutboxMessageV2 msg = new ArchiveOutboxMessageV2(
+            ArchiveOutboxMessage msg = new ArchiveOutboxMessage(
                     eventId, ArchiveOutboxManager.SCHEMA_VERSION, "rpt-rej", "p-1", 1, "itp_rej", List.of(), identity,
                     "LAB_PANEL", List.of(), null);
             assertEquals(ArchiveConsumer.Outcome.REJECTED, consumer.consume(msg));

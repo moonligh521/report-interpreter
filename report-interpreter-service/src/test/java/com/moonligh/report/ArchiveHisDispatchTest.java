@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.moonligh.consult.security.AuthTokens;
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.domain.archive.ArchiveOutboxManager;
 import com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxRow;
 
@@ -61,7 +61,7 @@ class ArchiveHisDispatchTest {
     @Test
     void dispatchDueDoesNotMarkNonMatchedOutboxSuccess() throws Exception {
         String reportId = ReportTestSupport.uniq("rpt-ah4");
-        ArchiveOutboxMessageV2 msg = new ArchiveOutboxMessageV2(
+        ArchiveOutboxMessage msg = new ArchiveOutboxMessage(
                 "arc_" + ReportTestSupport.uniq("ah4"), ArchiveOutboxManager.SCHEMA_VERSION, reportId, "p-1", 1,
                 "itp_ah4", List.of(), "CONFLICT", "LAB_PANEL", List.of(), null);
         ReportArchiveOutboxRow row = manager.enqueue(msg);

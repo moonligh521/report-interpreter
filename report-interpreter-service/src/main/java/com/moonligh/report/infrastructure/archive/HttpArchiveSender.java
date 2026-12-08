@@ -16,7 +16,7 @@ import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.config.ReportProperties;
 import com.moonligh.report.domain.archive.ArchiveDeliveryResult;
 import com.moonligh.report.domain.archive.ArchiveSender;
@@ -39,7 +39,7 @@ public final class HttpArchiveSender implements ArchiveSender {
     }
 
     @Override
-    public ArchiveDeliveryResult send(ArchiveOutboxMessageV2 message) {
+    public ArchiveDeliveryResult send(ArchiveOutboxMessage message) {
         try {
             byte[] payload = JSON.writeValueAsBytes(message);
             HttpRequest request = HttpRequest.newBuilder()

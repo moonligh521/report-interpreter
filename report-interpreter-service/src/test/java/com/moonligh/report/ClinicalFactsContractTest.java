@@ -75,20 +75,20 @@ class ClinicalFactsContractTest {
     void portsAreInvokableWithTypedResults() {
         PatientFactsPort facts = (patientId, asOf) -> PatientFactsResolution.unknown(FactsSource.FAKE, "MISSING");
         ClinicalCatalogPort catalogs = version -> {
-            if (!"builtin-v1".equals(version)) {
+            if (!"builtin".equals(version)) {
                 throw new IllegalArgumentException("unknown version");
             }
             return sampleCatalog();
         };
         assertTrue(facts.resolve("p-1", Instant.parse("2026-11-20T00:00:00Z")).incomplete());
-        assertEquals("builtin-v1", catalogs.load("builtin-v1").version());
+        assertEquals("builtin", catalogs.load("builtin").version());
         assertThrows(IllegalArgumentException.class, () -> catalogs.load("missing"));
     }
 
     private static ClinicalCatalog sampleCatalog() {
         ReferenceRangeRule adultK = new ReferenceRangeRule(
                 "REF-AGE-K-ADULT",
-                "builtin-v1",
+                "builtin",
                 "K",
                 "SERUM",
                 "mmol/L",
@@ -97,7 +97,7 @@ class ClinicalFactsContractTest {
                 18,
                 null,
                 null);
-        return new ClinicalCatalog("builtin-v1", CriticalRuleTable.builtIn().all(), List.of(adultK));
+        return new ClinicalCatalog("builtin", CriticalRuleTable.builtIn().all(), List.of(adultK));
     }
 
     private static List<String> fieldNames(JsonNode node) {

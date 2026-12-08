@@ -18,6 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.context.ActiveProfiles;
 
+import com.moonligh.report.domain.archive.ArchiveOutboxManager;
 import com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxMapper;
 import com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxRow;
 import com.moonligh.report.infrastructure.persistence.ReportArchiveRecordMapper;
@@ -47,7 +48,7 @@ class MapperXmlDeliveryTest {
     }
 
     private static ReportArchiveOutboxRow outboxRow(String id, String report, String eventId, String status) {
-        return new ReportArchiveOutboxRow(id, report, eventId, "2", status, 0, null, "{}", null, null);
+        return new ReportArchiveOutboxRow(id, report, eventId, ArchiveOutboxManager.SCHEMA_VERSION, status, 0, null, "{}", null, null);
     }
 
     @Test
@@ -119,7 +120,7 @@ class MapperXmlDeliveryTest {
         ReportArchiveOutboxRow found = outbox.findByEventId(ev);
         assertEquals(report + "-o1", found.outboxId());
         assertEquals("PENDING", found.status());
-        assertEquals("2", found.schemaVersion());
+        assertEquals(ArchiveOutboxManager.SCHEMA_VERSION, found.schemaVersion());
         assertEquals(report + "-o1", outbox.findById(report + "-o1").outboxId());
         assertEquals(report + "-o1", outbox.findLatestByReport(report).outboxId());
         assertTrue(outbox.listDue(1000).stream().anyMatch(r -> r.outboxId().equals(report + "-o1")));

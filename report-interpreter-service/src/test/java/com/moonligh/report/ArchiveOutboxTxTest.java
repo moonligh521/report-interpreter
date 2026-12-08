@@ -19,8 +19,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.moonligh.report.api.msg.ArchiveOutboxMessageV2;
+import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 import com.moonligh.report.common.PayloadJson;
+import com.moonligh.report.domain.archive.ArchiveOutboxManager;
 import com.moonligh.report.domain.archive.ArchiveOutboxStore;
 import com.moonligh.report.domain.event.ReportEventStore;
 import com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxRow;
@@ -65,9 +66,9 @@ class ArchiveOutboxTxTest {
         ReportArchiveOutboxRow row = archiveStore.findByEventId("arc_" + interpretationId).orElseThrow();
         assertEquals("PENDING", row.status());
         assertEquals(0, row.attemptCount());
-        assertEquals("2", row.schemaVersion());
+        assertEquals(ArchiveOutboxManager.SCHEMA_VERSION, row.schemaVersion());
 
-        ArchiveOutboxMessageV2 msg = PayloadJson.read(row.payloadJson(), ArchiveOutboxMessageV2.class);
+        ArchiveOutboxMessage msg = PayloadJson.read(row.payloadJson(), ArchiveOutboxMessage.class);
         assertEquals("arc_" + interpretationId, msg.eventId());
         assertEquals(reportId, msg.reportId());
         assertEquals("p-rules", msg.patientId());
