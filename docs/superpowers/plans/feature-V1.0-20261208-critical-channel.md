@@ -331,7 +331,7 @@ Expected: BUILD SUCCESS；记录 Tests run 总数。
 - `docs/工程/分支与版本.md`：管线标记 kb-release 后 critical-channel 已合入 + 测数  
 - Spec §8：勾选计划一致 / verify / 合入  
 
-- [ ] **Step 3: 合入并推送**
+- [x] **Step 3: 合入并推送**
 
 ```bash
 git checkout feature-V1.0-20261120
@@ -340,7 +340,7 @@ git push -u origin feature-V1.0-20261120
 git push -u origin feature-V1.0-20261120-critical-channel
 ```
 
-- [ ] **Step 4: Commit 文档（若在版本线）**
+- [x] **Step 4: Commit 文档（若在版本线）**
 
 ```bash
 git commit -m "docs: 标记 critical-channel 已合入版本线"
@@ -352,7 +352,7 @@ git commit -m "docs: 标记 critical-channel 已合入版本线"
 
 - [x] 规格终冻确认  
 - [x] Task 1～5 完成；verify 绿（370）  
-- [ ] 合入版本线；**不**宣称临床放行  
+- [x] 合入版本线；**不**宣称临床放行  
 
 ## Spec coverage（自检）
 
