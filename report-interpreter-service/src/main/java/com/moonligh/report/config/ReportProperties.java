@@ -383,6 +383,11 @@ public class ReportProperties {
 
         private String escalationPolicyVersion = "ep-1";
 
+        /** fake | http */
+        private String senderAdapter = "fake";
+
+        private final Http http = new Http();
+
         public int getMaxNotifyAttempts() {
             return maxNotifyAttempts;
         }
@@ -397,6 +402,52 @@ public class ReportProperties {
 
         public void setEscalationPolicyVersion(String escalationPolicyVersion) {
             this.escalationPolicyVersion = escalationPolicyVersion;
+        }
+
+        public String getSenderAdapter() {
+            return senderAdapter;
+        }
+
+        public void setSenderAdapter(String senderAdapter) {
+            this.senderAdapter = senderAdapter;
+        }
+
+        public Http getHttp() {
+            return http;
+        }
+
+        /** report.critical.http.*：Http Sender 下游。 */
+        public static class Http {
+
+            private String baseUrl = "";
+
+            private long connectTimeoutMs = 2_000;
+
+            private long readTimeoutMs = 5_000;
+
+            public String getBaseUrl() {
+                return baseUrl;
+            }
+
+            public void setBaseUrl(String baseUrl) {
+                this.baseUrl = baseUrl;
+            }
+
+            public long getConnectTimeoutMs() {
+                return connectTimeoutMs;
+            }
+
+            public void setConnectTimeoutMs(long connectTimeoutMs) {
+                this.connectTimeoutMs = connectTimeoutMs;
+            }
+
+            public long getReadTimeoutMs() {
+                return readTimeoutMs;
+            }
+
+            public void setReadTimeoutMs(long readTimeoutMs) {
+                this.readTimeoutMs = readTimeoutMs;
+            }
         }
     }
 
