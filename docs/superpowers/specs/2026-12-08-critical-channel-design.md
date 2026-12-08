@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 状态 | **待你审阅终冻（方案 1 · Fake/Http + internal dispatch/compensate）** |
+| 状态 | **已终冻（方案 1 · Fake/Http + internal dispatch/compensate）** |
 | 评审 | 架构 / API·数据 / 错误与验收分段确认 |
 | 日期 | 2026-12-08 |
 | 基线 | `feature-V1.0-20261120`（含 real-parse / clinical-facts / real-llm / kb-release） |
@@ -10,7 +10,7 @@
 | 任务分支 | `feature-V1.0-20261120-critical-channel` |
 | 上位方案 | `docs/superpowers/specs/2026-11-18-AI报告解读企业级完整方案-design.md` §7.5–7.6 |
 | 规范 | `docs/工程/企业规范对齐.md` |
-| 计划 | `docs/superpowers/plans/feature-V1.0-20261208-critical-channel.md`（审阅后撰写） |
+| 计划 | `docs/superpowers/plans/feature-V1.0-20261208-critical-channel.md` |
 
 ## 0. 企业级平衡原则
 
@@ -168,8 +168,8 @@
 
 ## 8. 完成定义
 
-- [ ] 本文终冻  
-- [ ] 计划一致  
+- [x] 本文终冻  
+- [x] 计划一致  
 - [ ] CC-1～CC-6 + verify 绿  
 - [ ] 合入版本线；不打 `V1.0.0`  
 
