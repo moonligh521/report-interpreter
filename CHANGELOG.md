@@ -6,6 +6,7 @@
 
 ### Added
 
+- critical-channel：危急 Outbox 钉死 `escalationPolicyVersion`；Fake/Http Sender；internal `dispatch-due`/`compensate`（CC-1～CC-6）。
 - kb-release：DRAFT→PUBLISHED→RETIRED；`report_kb_review_event`；internal publish/retire；详情 `evidenceWithdrawn`（KR-1～KR-6）。
 - real-llm：OpenAI 兼容 `HttpOpenAiInterpretationModel`；`model-adapter=fake|http-openai`；草稿 JSON 契约；Guard 主权不变（RL-1～RL-6）。
 - clinical-facts：`PatientFactsPort`（Fake / HttpIdentity）+ `ClinicalCatalogPort`（版本化危急/分层参考）；规则链去掉写死 `UNKNOWN`。
@@ -16,7 +17,7 @@
 
 ### Notes
 
-- real-parse / clinical-facts / real-llm / kb-release 均为临床放行工程线里程碑，**不等于**临床放行；不打 `V1.0.0`。
+- real-parse / clinical-facts / real-llm / kb-release / critical-channel 均为临床放行工程线里程碑，**不等于**临床放行；不打 `V1.0.0`。
 
 ## [0.3.0] - 2026-11-19
 

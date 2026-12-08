@@ -15,5 +15,6 @@ public record CriticalNotificationOutboxRow(
         Instant nextRetryAt,
         String lastErrorCode,
         Instant deliveredAt,
-        Instant acknowledgedAt) {
+        Instant acknowledgedAt,
+        String escalationPolicyVersion) {
 }

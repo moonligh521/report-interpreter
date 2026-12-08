@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS report_critical_notification_outbox (
   last_error_code      VARCHAR(64),
   delivered_at         TIMESTAMP(3),
   acknowledged_at      TIMESTAMP(3),
+  escalation_policy_version VARCHAR(32) NOT NULL,
   created_at           TIMESTAMP(3) NOT NULL,
   updated_at           TIMESTAMP(3) NOT NULL,
   CONSTRAINT uk_critical_outbox_idem UNIQUE (idempotency_key)
