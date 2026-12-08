@@ -23,6 +23,8 @@ public class ReportProperties {
 
     private final Kb kb = new Kb();
 
+    private final Ops ops = new Ops();
+
     public Interpretation getInterpretation() {
         return interpretation;
     }
@@ -37,6 +39,10 @@ public class ReportProperties {
 
     public Kb getKb() {
         return kb;
+    }
+
+    public Ops getOps() {
+        return ops;
     }
 
     public String getDisplayName() {
@@ -600,6 +606,55 @@ public class ReportProperties {
 
         public void setRequireDraftBeforePublish(boolean requireDraftBeforePublish) {
             this.requireDraftBeforePublish = requireDraftBeforePublish;
+        }
+    }
+
+    /** report.ops.*：进程内运维调度。 */
+    public static class Ops {
+
+        private final Dispatch criticalDispatch = new Dispatch();
+
+        private final Dispatch archiveDispatch = new Dispatch();
+
+        public Dispatch getCriticalDispatch() {
+            return criticalDispatch;
+        }
+
+        public Dispatch getArchiveDispatch() {
+            return archiveDispatch;
+        }
+
+        public static class Dispatch {
+
+            private boolean enabled = false;
+
+            private long fixedDelayMs = 30_000;
+
+            private int limit = 100;
+
+            public boolean isEnabled() {
+                return enabled;
+            }
+
+            public void setEnabled(boolean enabled) {
+                this.enabled = enabled;
+            }
+
+            public long getFixedDelayMs() {
+                return fixedDelayMs;
+            }
+
+            public void setFixedDelayMs(long fixedDelayMs) {
+                this.fixedDelayMs = fixedDelayMs;
+            }
+
+            public int getLimit() {
+                return limit;
+            }
+
+            public void setLimit(int limit) {
+                this.limit = limit;
+            }
         }
     }
 }

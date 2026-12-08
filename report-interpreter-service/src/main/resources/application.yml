@@ -40,6 +40,15 @@ consult:
 
 report:
   display-name: report-interpreter
+  ops:
+    critical-dispatch:
+      enabled: true
+      fixed-delay-ms: 30000
+      limit: 100
+    archive-dispatch:
+      enabled: true
+      fixed-delay-ms: 30000
+      limit: 100
   clinical-facts:
     patient-facts-adapter: fake
     identity:
