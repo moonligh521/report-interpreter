@@ -2,7 +2,6 @@ package com.moonligh.report.infrastructure.critical;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -72,17 +71,22 @@ public final class HttpCriticalNotificationSender implements CriticalNotificatio
         if (uri.getPath() != null && !uri.getPath().isEmpty()) {
             return uri;
         }
-        try {
-            return new URI(
-                    uri.getScheme(),
-                    uri.getUserInfo(),
-                    uri.getHost(),
-                    uri.getPort(),
-                    "/",
-                    uri.getQuery(),
-                    uri.getFragment());
-        } catch (URISyntaxException e) {
-            throw new IllegalArgumentException("invalid critical notify base-url", e);
+        // Splice "/" only; keep raw query/fragment so a%26b is not decoded to a&b.
+        StringBuilder rebuilt = new StringBuilder();
+        if (uri.getScheme() != null) {
+            rebuilt.append(uri.getScheme()).append(':');
         }
+        rebuilt.append("//");
+        if (uri.getRawAuthority() != null) {
+            rebuilt.append(uri.getRawAuthority());
+        }
+        rebuilt.append('/');
+        if (uri.getRawQuery() != null) {
+            rebuilt.append('?').append(uri.getRawQuery());
+        }
+        if (uri.getRawFragment() != null) {
+            rebuilt.append('#').append(uri.getRawFragment());
+        }
+        return URI.create(rebuilt.toString());
     }
 }
