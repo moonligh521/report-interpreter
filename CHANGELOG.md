@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Notes
+
+- 无未发布变更。
+
+## [1.0.0] - 2026-12-08
+
 ### Added
 
 - shadow-gate：`report.shadow.enabled` 禁止危急/档案 Http Sender；影子运行文档包（样本、抽检、运行记录、放行判定）与核心夹具自动覆盖（SG-1～SG-6）。
@@ -20,7 +26,8 @@
 
 ### Notes
 
-- real-parse / clinical-facts / real-llm / kb-release / critical-channel / archive-his / ops-hardening / shadow-gate 均为临床放行工程线里程碑，**不等于**临床放行；抽检未归档 = 不放行；不打 `V1.0.0`。
+- `1.0.0` 为 V1.0 **工程线发布**（`feature-V1.0-20261120` → `release-V1.0-20261208` → `master`），verify **408**。
+- 人工批准合入 `master` 并打标签；**不等于**已完成院内真实患者抽检归档。生产启用 Http 下游前须自行完成影子抽检归档与配置评审。
 
 ## [0.3.0] - 2026-11-19
 
