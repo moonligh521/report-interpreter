@@ -7,18 +7,20 @@
         notification_status AS notificationStatus, delivery_channel AS deliveryChannel,
         idempotency_key AS idempotencyKey, attempt_count AS attemptCount,
         next_retry_at AS nextRetryAt, last_error_code AS lastErrorCode,
-        delivered_at AS deliveredAt, acknowledged_at AS acknowledgedAt
+        delivered_at AS deliveredAt, acknowledged_at AS acknowledgedAt,
+        escalation_policy_version AS escalationPolicyVersion
     </sql>
 
     <insert id="insert">
         INSERT INTO report_critical_notification_outbox
         (outbox_id, event_id, notification_status, delivery_channel,
          idempotency_key, attempt_count, next_retry_at, last_error_code,
-         delivered_at, acknowledged_at, created_at, updated_at)
+         delivered_at, acknowledged_at, escalation_policy_version, created_at, updated_at)
         VALUES
         (#{outboxId}, #{eventId}, #{notificationStatus}, #{deliveryChannel},
          #{idempotencyKey}, #{attemptCount}, #{nextRetryAt}, #{lastErrorCode},
-         #{deliveredAt}, #{acknowledgedAt}, CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))
+         #{deliveredAt}, #{acknowledgedAt}, #{escalationPolicyVersion},
+         CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))
     </insert>
 
     <update id="updateStatus">

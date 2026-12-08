@@ -76,6 +76,9 @@ public class RuleConfig {
     @Bean
     public CriticalNotificationManager criticalNotificationManager(
             CriticalEventStore store, ReportProperties properties) {
-        return new CriticalNotificationManager(store, properties.getCritical().getMaxNotifyAttempts());
+        return new CriticalNotificationManager(
+                store,
+                properties.getCritical().getMaxNotifyAttempts(),
+                properties.getCritical().getEscalationPolicyVersion());
     }
 }

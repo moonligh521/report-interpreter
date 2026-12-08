@@ -381,12 +381,22 @@ public class ReportProperties {
         /** 单条危急通知最大投递次数，超过后升级为 ESCALATED（人工）。 */
         private int maxNotifyAttempts = 5;
 
+        private String escalationPolicyVersion = "ep-1";
+
         public int getMaxNotifyAttempts() {
             return maxNotifyAttempts;
         }
 
         public void setMaxNotifyAttempts(int maxNotifyAttempts) {
             this.maxNotifyAttempts = maxNotifyAttempts;
+        }
+
+        public String getEscalationPolicyVersion() {
+            return escalationPolicyVersion;
+        }
+
+        public void setEscalationPolicyVersion(String escalationPolicyVersion) {
+            this.escalationPolicyVersion = escalationPolicyVersion;
         }
     }
 

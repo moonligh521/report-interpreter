@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import com.moonligh.consult.framework.BusinessException;
 import com.moonligh.report.domain.critical.CriticalDetection;
 import com.moonligh.report.domain.critical.CriticalEventStore;
 import com.moonligh.report.domain.critical.CriticalNotificationManager;
@@ -61,7 +62,9 @@ class NotificationRetryTest {
         assertFalse(NotificationStatus.ACCEPTED.canTransitionTo(NotificationStatus.PENDING));
         assertFalse(NotificationStatus.ACCEPTED.canTransitionTo(NotificationStatus.RETRYING));
         assertFalse(NotificationStatus.PENDING_REVIEW.canTransitionTo(NotificationStatus.SENDING));
-        assertTrue(NotificationStatus.ESCALATED.next().isEmpty());
+        assertTrue(NotificationStatus.ESCALATED.canTransitionTo(NotificationStatus.PENDING));
+        assertTrue(NotificationStatus.FAILED.canTransitionTo(NotificationStatus.PENDING));
+        assertTrue(NotificationStatus.RETRYING.canTransitionTo(NotificationStatus.PENDING));
     }
 
     @Test
@@ -140,5 +143,47 @@ class NotificationRetryTest {
         assertEquals(a.event().eventId(), b.event().eventId());
         assertEquals(a.outbox().outboxId(), b.outbox().outboxId());
         assertEquals(1, store.listEventsByReport(reportId).size());
+    }
+
+    @Test
+    void registerPinsEscalationPolicyVersionAndSaveDoesNotOverwrite() {
+        RegisteredCriticalEvent reg = register(true);
+        assertEquals("ep-1", reg.outbox().escalationPolicyVersion());
+        CriticalNotificationOutboxRow after = service.dispatch(reg.outbox().outboxId(), now(), DOWN);
+        assertEquals("ep-1", after.escalationPolicyVersion());
+        assertEquals("ep-1", store.findOutboxById(after.outboxId()).orElseThrow().escalationPolicyVersion());
+    }
+
+    @Test
+    void compensateEscalatedResetsToPendingWithZeroAttempts() {
+        RegisteredCriticalEvent reg = register(true);
+        String outboxId = reg.outbox().outboxId();
+        Instant t = now();
+        CriticalNotificationOutboxRow row = null;
+        for (int i = 0; i < 5; i++) {
+            row = service.dispatch(outboxId, t, DOWN);
+            if (row.nextRetryAt() != null) {
+                t = row.nextRetryAt();
+            }
+        }
+        assertEquals("ESCALATED", row.notificationStatus());
+        CriticalNotificationOutboxRow compensated = manager.compensate(outboxId, false);
+        assertEquals("PENDING", compensated.notificationStatus());
+        assertEquals(0, compensated.attemptCount());
+        assertNull(compensated.nextRetryAt());
+        assertEquals("ep-1", compensated.escalationPolicyVersion());
+    }
+
+    @Test
+    void compensateFailedWithoutForceThrows() {
+        RegisteredCriticalEvent reg = register(true);
+        String outboxId = reg.outbox().outboxId();
+        CriticalNotificationOutboxRow retrying = service.dispatch(outboxId, now(), DOWN);
+        store.updateOutbox(new CriticalNotificationOutboxRow(
+                retrying.outboxId(), retrying.eventId(), "FAILED", retrying.deliveryChannel(),
+                retrying.idempotencyKey(), retrying.attemptCount(), retrying.nextRetryAt(),
+                retrying.lastErrorCode(), retrying.deliveredAt(), retrying.acknowledgedAt(),
+                retrying.escalationPolicyVersion()));
+        assertThrows(BusinessException.class, () -> manager.compensate(outboxId, false));
     }
 }
