@@ -1,5 +1,6 @@
 package com.moonligh.report;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -56,6 +57,17 @@ class ReportJobMapperXmlTest {
         ReportJobRow byId = mapper.findById("rpt-mapper-1");
         assertTrue(byId != null);
         assertTrue(byId.patientId().equals("p-m"));
+    }
+
+    @Test
+    void staleStatusDoesNotOverwrite() {
+        String reportId = "rpt-mapper-stale";
+        mapper.insert(new ReportJobRow(
+                reportId, "acc-stale", "p-stale", "idem-stale", "CREATED", 1L,
+                "LAB_PANEL", "hash-stale", null, null, null, null));
+        assertEquals(1, mapper.updateStatus(reportId, "CREATED", "PARSED"));
+        assertEquals(0, mapper.updateStatus(reportId, "CREATED", "NEED_MANUAL_REVIEW"));
+        assertEquals("PARSED", mapper.findById(reportId).status());
     }
 
     @Test

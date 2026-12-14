@@ -1,6 +1,7 @@
 package com.moonligh.report.infrastructure.ops;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -18,26 +19,21 @@ import com.moonligh.report.infrastructure.persistence.CriticalNotificationOutbox
 import com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxRow;
 import com.moonligh.report.service.ArchiveOutboxService;
 import com.moonligh.report.service.CriticalNotificationService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 
 class OutboxSchedulersTest {
 
     @Test
-    void disabledDispatchersDoNotCallServices() {
-        ReportProperties properties = new ReportProperties();
-        CriticalNotificationService critical = mock(CriticalNotificationService.class);
-        ArchiveOutboxService archive = mock(ArchiveOutboxService.class);
-        OutboxDispatchObserver observer = mock(OutboxDispatchObserver.class);
-
-        new CriticalOutboxScheduler(critical, properties, observer).pollCritical();
-        new ArchiveOutboxScheduler(archive, properties, observer).pollArchive();
-
-        verifyNoInteractions(critical, archive, observer);
+    void handlersAreRegisteredWithTheSchedulerCenter() throws Exception {
+        assertEquals("criticalNotificationOutboxJob",
+                CriticalOutboxScheduler.class.getMethod("pollCritical").getAnnotation(XxlJob.class).value());
+        assertEquals("archiveOutboxJob",
+                ArchiveOutboxScheduler.class.getMethod("pollArchive").getAnnotation(XxlJob.class).value());
     }
 
     @Test
     void criticalDispatcherClampsLimitToOne() {
         ReportProperties properties = new ReportProperties();
-        properties.getOps().getCriticalDispatch().setEnabled(true);
         properties.getOps().getCriticalDispatch().setLimit(0);
         CriticalNotificationService critical = mock(CriticalNotificationService.class);
         OutboxDispatchObserver observer = mock(OutboxDispatchObserver.class);
@@ -53,29 +49,28 @@ class OutboxSchedulersTest {
     @Test
     void archiveDispatcherClampsLimitToTwoHundred() {
         ReportProperties properties = new ReportProperties();
-        properties.getOps().getArchiveDispatch().setEnabled(true);
         properties.getOps().getArchiveDispatch().setLimit(201);
         ArchiveOutboxService archive = mock(ArchiveOutboxService.class);
         OutboxDispatchObserver observer = mock(OutboxDispatchObserver.class);
         List<ReportArchiveOutboxRow> rows = List.of(mock(ReportArchiveOutboxRow.class));
-        when(archive.dispatchDue(200)).thenReturn(rows);
+        when(archive.dispatchDue(6)).thenReturn(rows);
 
         new ArchiveOutboxScheduler(archive, properties, observer).pollArchive();
 
-        verify(archive).dispatchDue(200);
+        verify(archive).dispatchDue(6);
         verify(observer).observeArchive(rows);
     }
 
     @Test
-    void schedulerFailureDoesNotEscapePollingMethod() {
+    void schedulerFailureIsLoggedAndReturnedToTheSchedulerCenter() {
         ReportProperties properties = new ReportProperties();
-        properties.getOps().getCriticalDispatch().setEnabled(true);
         CriticalNotificationService critical = mock(CriticalNotificationService.class);
         OutboxDispatchObserver observer = mock(OutboxDispatchObserver.class);
         doThrow(new IllegalStateException("downstream unavailable"))
-                .when(critical).dispatchDue(any(), eq(100));
+                .when(critical).dispatchDue(any(), eq(6));
 
-        assertDoesNotThrow(() -> new CriticalOutboxScheduler(critical, properties, observer).pollCritical());
+        assertThrows(IllegalStateException.class,
+                () -> new CriticalOutboxScheduler(critical, properties, observer).pollCritical());
         verifyNoInteractions(observer);
     }
 }

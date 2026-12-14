@@ -25,13 +25,16 @@ public record InterpretationDeltaPayload(
     /** 唯一允许外发的校验状态。 */
     public static final String VALID = "VALID";
 
+    /** 拒绝未通过校验的解读块。 */
     public InterpretationDeltaPayload {
+        // 未通过校验则拒绝构造
         if (!VALID.equals(validationStatus)) {
             throw new IllegalArgumentException("INTERPRETATION_DELTA 仅允许 validationStatus=VALID");
         }
         evidenceIds = evidenceIds == null ? List.of() : List.copyOf(evidenceIds);
     }
 
+    /** 返回解读增量事件类型。 */
     @Override
     @JsonIgnore
     public ReportEventType type() {

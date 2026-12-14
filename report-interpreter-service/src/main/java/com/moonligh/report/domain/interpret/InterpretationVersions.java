@@ -6,8 +6,11 @@ package com.moonligh.report.domain.interpret;
  */
 public final class InterpretationVersions {
 
+    /** 提示词版本 */
     public static final String PROMPT_VERSION = "prompt-lab-v1";
+    /** 解析器版本 */
     public static final String PARSER_VERSION = "parser-lab-text-v1";
+    /** 解读结构版本 */
     public static final String SCHEMA_VERSION = "interp-schema-v1";
 
     /** 知识库为空时的 kbVersion 占位。 */

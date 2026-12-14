@@ -5,5 +5,6 @@ package com.moonligh.report.domain.rule;
  */
 public interface ClinicalCatalogPort {
 
+    /** 按版本加载临床目录。 */
     ClinicalCatalog load(String version);
 }

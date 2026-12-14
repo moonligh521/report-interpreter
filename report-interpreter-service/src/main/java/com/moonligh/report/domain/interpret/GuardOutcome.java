@@ -7,9 +7,14 @@ import java.util.List;
  * overall 为本次所有被拒块中最严重者（全部通过则为 VALID）；terminated 表示因 SAFETY_VIOLATION 立即终止。
  */
 public record GuardOutcome(
+        /** 通过的块 */
         List<DraftBlock> passed,
+        /** 被拒的块 */
         List<BlockVerdict> rejected,
+        /** 最严重状态 */
         ValidationStatus overall,
+        /** 尝试次数 */
         int attempts,
+        /** 是否因安全违规终止 */
         boolean terminated) {
 }

@@ -5,7 +5,9 @@ package com.moonligh.report.domain.parse;
  */
 public interface ReportParser {
 
+    /** 是否接手这份解析上下文。 */
     boolean supports(ParseContext context);
 
+    /** 解析这份报告。 */
     ParseResult parse(ParseContext context);
 }

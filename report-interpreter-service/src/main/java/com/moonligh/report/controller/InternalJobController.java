@@ -12,8 +12,7 @@ import com.moonligh.report.api.res.CompensateRes;
 import com.moonligh.report.service.ArchiveOutboxService;
 
 /**
- * 内部接口：档案 Outbox 补偿。鉴权由 /internal/** 内部令牌过滤器负责。
- * 天然幂等：已 PENDING 原样返回，SUCCESS 拒绝。
+ * 内部接口：补偿一条档案 Outbox。
  */
 @RestController
 @RequestMapping("/internal/report/jobs")
@@ -25,8 +24,10 @@ public class InternalJobController {
         this.archive = archive;
     }
 
+    /** 按标识补偿。已在等待的原样返回，已成功的拒绝。 */
     @PostMapping("/{id}/compensate")
     public Result<CompensateRes> compensate(@PathVariable String id, @RequestBody CompensateReq req) {
+        // 交给档案服务按幂等规则补偿
         return Result.ok(archive.compensate(id, req));
     }
 }

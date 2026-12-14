@@ -6,5 +6,12 @@ package com.moonligh.report.domain.rule;
  * blockCode：4106/4108/4109/4110，无阻断为 null。
  */
 public record SafetyVerdict(
-        RuleOutcomeStatus status, boolean archiveBlocked, boolean safeNormalAllowed, Integer blockCode) {
+        /** 规则结论 */
+        RuleOutcomeStatus status,
+        /** 是否阻断归档 */
+        boolean archiveBlocked,
+        /** 是否允许说安全正常 */
+        boolean safeNormalAllowed,
+        /** 阻断码 */
+        Integer blockCode) {
 }

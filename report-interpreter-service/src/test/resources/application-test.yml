@@ -26,6 +26,11 @@ consult:
       - /actuator/health/readiness
     open-path-prefixes: []
     staff-only-prefixes: []
+  xxl:
+    enabled: false
+    admin-addresses: http://127.0.0.1:18080
+    appname: report-interpreter-test
+    port: 19997
 
 report:
   display-name: report-interpreter-test

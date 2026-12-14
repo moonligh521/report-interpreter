@@ -13,7 +13,6 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +30,7 @@ import com.moonligh.report.domain.critical.NotificationStatus;
 import com.moonligh.report.infrastructure.critical.HttpCriticalNotificationSender;
 import com.moonligh.report.infrastructure.persistence.CriticalNotificationOutboxRow;
 import com.moonligh.report.service.CriticalNotificationService;
+import com.moonligh.consult.framework.Ids;
 
 /** CC-2：Http sender + WireMock，dispatch 一次 200→ACCEPTED；连续 5xx 至 maxNotifyAttempts→ESCALATED。 */
 @SpringBootTest
@@ -110,7 +110,7 @@ class CriticalChannelHttpIT {
     }
 
     private String registerDeliverable() {
-        String reportId = "rpt_" + UUID.randomUUID().toString().replace("-", "");
+        String reportId = "rpt_" + Ids.newCompact();
         return manager.register(
                 new CriticalDetection(reportId, 1, "K", "HIGH", "6.8", Instant.now().truncatedTo(ChronoUnit.MILLIS)),
                 true).outbox().outboxId();

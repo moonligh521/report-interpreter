@@ -57,6 +57,7 @@
         UPDATE report_job
         SET status = #{status}, updated_at = CURRENT_TIMESTAMP(3)
         WHERE report_id = #{reportId}
+          AND status = #{expectedStatus}
     </update>
 
 </mapper>

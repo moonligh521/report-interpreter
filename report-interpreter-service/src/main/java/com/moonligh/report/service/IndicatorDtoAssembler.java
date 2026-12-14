@@ -28,17 +28,23 @@ public class IndicatorDtoAssembler {
         this.parses = parses;
     }
 
+    /** 按解析结果列出指标。 */
     public List<IndicatorDto> forParse(String parseResultId) {
+        // 逐行转成指标
         return parses.listIndicators(parseResultId).stream().map(this::toDto).toList();
     }
 
+    /** 指标行转成对外指标。 */
     public IndicatorDto toDto(ReportIndicatorRow r) {
+        // 组装分项置信度
         FieldConfidence conf = new FieldConfidence(
                 r.confOcr(), r.confStructure(), r.confExtraction(), r.confNormalization(),
                 r.confName(), r.confValue(), r.confUnit(), r.confRefRange());
+        // 带上原文证据，没有则空
         SourceEvidence evidence = parses.findEvidence(r.id())
                 .map(e -> new SourceEvidence(e.pageIndex(), e.rawText(), readRegion(e.regionJson())))
                 .orElse(null);
+        // 组装指标，数值去掉尾零
         return new IndicatorDto(
                 r.id(), r.rawName(), r.rawValue(), r.rawUnit(), r.canonicalCode(), r.specimenType(),
                 stripScale(r.normalizedValue()), r.normalizedUnit(), r.normalizationStatus(),
@@ -46,23 +52,30 @@ public class IndicatorDtoAssembler {
                 r.subReportId(), r.reportTime());
     }
 
+    /** 把区域 JSON 读成框。 */
     private BoundingBox readRegion(String regionJson) {
+        // 没有区域
         if (!StringUtils.hasText(regionJson)) {
             return null;
         }
+        // 反序列化区域
         try {
             return json.readValue(regionJson, BoundingBox.class);
         } catch (JsonProcessingException e) {
+            // 反序列化失败
             throw new IllegalStateException(e);
         }
     }
 
     /** DECIMAL(20,6) 读回带尾零，对外去掉以保持数值干净（86.000000 → 86）。 */
     private static BigDecimal stripScale(BigDecimal v) {
+        // 空值原样返回
         if (v == null) {
             return null;
         }
+        // 去掉尾零
         BigDecimal s = v.stripTrailingZeros();
+        // 负精度改成整数刻度
         return s.scale() < 0 ? s.setScale(0) : s;
     }
 }

@@ -19,14 +19,19 @@ public final class SwitchableInterpretationModel implements InterpretationModel 
         this.fallback = fallback;
     }
 
+    /** 换上测试委托。 */
     public void use(BiFunction<InterpretationContext, Integer, List<DraftBlock>> model) {
+        // 写入覆盖委托
         this.override = model;
     }
 
+    /** 清掉测试委托。 */
     public void reset() {
+        // 恢复默认委托
         this.override = null;
     }
 
+    /** 有覆盖委托就用它，否则用默认模型。 */
     @Override
     public List<DraftBlock> generate(InterpretationContext context, int attempt) {
         BiFunction<InterpretationContext, Integer, List<DraftBlock>> o = override;

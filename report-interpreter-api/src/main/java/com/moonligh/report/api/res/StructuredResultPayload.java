@@ -16,9 +16,11 @@ public record StructuredResultPayload(
         List<IndicatorSummary> indicators) implements ReportEventPayload {
 
     public StructuredResultPayload {
+        // 空集合改成空列表，有值则复制
         indicators = indicators == null ? List.of() : List.copyOf(indicators);
     }
 
+    /** 返回结构化结果事件类型。 */
     @Override
     @JsonIgnore
     public ReportEventType type() {

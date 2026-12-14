@@ -1,0 +1,15 @@
+{
+  "extensions": [".java"],
+  "query": {
+    "excludeTests": false
+  },
+  "mcp": {
+    "disabledTools": ["semantic_search"],
+    "defaults": {
+      "fn_impact": 200,
+      "diff_impact": 200,
+      "context": 50,
+      "where": 100
+    }
+  }
+}

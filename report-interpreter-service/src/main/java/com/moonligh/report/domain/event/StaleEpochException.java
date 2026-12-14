@@ -8,7 +8,9 @@ import com.moonligh.consult.framework.ErrorCode;
  */
 public class StaleEpochException extends BusinessException {
 
+    /** 事件携带的代次。 */
     private final long eventEpoch;
+    /** 任务当前代次。 */
     private final long currentEpoch;
 
     public StaleEpochException(long eventEpoch, long currentEpoch) {
@@ -17,10 +19,12 @@ public class StaleEpochException extends BusinessException {
         this.currentEpoch = currentEpoch;
     }
 
+    /** 读取事件携带的代次。 */
     public long getEventEpoch() {
         return eventEpoch;
     }
 
+    /** 读取任务当前代次。 */
     public long getCurrentEpoch() {
         return currentEpoch;
     }

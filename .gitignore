@@ -14,6 +14,10 @@ config/application-local.yml
 # Agent / SDD scratch (never commit)
 .superpowers/
 
+# Local code graphs (machine-local indexes)
+.codegraph/
+.gitnexus/
+
 # Logs and local env
 *.log
 logs/

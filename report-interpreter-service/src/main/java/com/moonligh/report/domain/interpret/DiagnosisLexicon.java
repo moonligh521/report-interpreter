@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
  */
 public final class DiagnosisLexicon {
 
+    /** 禁用词 */
     private static final List<Pattern> FORBIDDEN = List.of(
             Pattern.compile("确诊"),
             Pattern.compile("诊断为"),
@@ -35,17 +36,21 @@ public final class DiagnosisLexicon {
     private DiagnosisLexicon() {
     }
 
+    /** 正文是否命中禁用词。 */
     public static boolean containsForbidden(String text) {
+        // 非空且任一禁词命中
         return text != null && FORBIDDEN.stream().anyMatch(p -> p.matcher(text).find());
     }
 
     /** 词表规模，供测试保证词表不被悄悄清空。 */
     public static int size() {
+        // 返回词条数
         return FORBIDDEN.size();
     }
 
     /** 各词条的字面形式（供测试逐条覆盖）。 */
     public static List<String> samples() {
+        // 返回各禁词的样例
         return List.of(
                 "确诊", "诊断为", "诊断是", "诊断结果为", "可诊断", "患有", "患上", "你得了", "您得了", "一定是", "肯定是",
                 "可以确定为", "处方", "开药", "开具", "建议服用", "请服用", "服用 5", "停药", "自行加量", "加大剂量",

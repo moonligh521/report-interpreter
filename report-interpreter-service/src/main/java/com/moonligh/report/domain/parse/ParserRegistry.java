@@ -8,17 +8,23 @@ import java.util.Optional;
  */
 public class ParserRegistry {
 
+    /** 已注册解析器 */
     private final List<ReportParser> parsers;
 
     public ParserRegistry(List<ReportParser> parsers) {
+        // 复制解析器列表
         this.parsers = List.copyOf(parsers);
     }
 
+    /** 选出第一个声明支持的解析器。 */
     public Optional<ReportParser> find(ParseContext context) {
+        // 按支持声明取第一个
         return parsers.stream().filter(p -> p.supports(context)).findFirst();
     }
 
+    /** 已注册解析器数量。 */
     public int size() {
+        // 返回注册数量
         return parsers.size();
     }
 }

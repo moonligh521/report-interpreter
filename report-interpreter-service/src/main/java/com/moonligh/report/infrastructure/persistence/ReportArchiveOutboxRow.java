@@ -7,14 +7,24 @@ import java.time.Instant;
  * payloadJson 是 ArchiveOutboxMessage 的序列化形态，含完整指标，禁止写入日志。
  */
 public record ReportArchiveOutboxRow(
+        /** 发件箱标识 */
         String outboxId,
+        /** 报告标识 */
         String reportId,
+        /** 事件标识 */
         String eventId,
+        /** 结构版本 */
         String schemaVersion,
+        /** 投递状态 */
         String status,
+        /** 尝试次数 */
         int attemptCount,
+        /** 最近错误码 */
         String lastErrorCode,
+        /** 消息体 JSON */
         String payloadJson,
+        /** 创建时间 */
         Instant createdAt,
+        /** 更新时间 */
         Instant updatedAt) {
 }

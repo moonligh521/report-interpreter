@@ -1,7 +1,6 @@
 package com.moonligh.report.service;
 
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -14,6 +13,7 @@ import com.moonligh.report.domain.parse.ParseManifestStore;
 import com.moonligh.report.domain.parse.ProbeDecision;
 import com.moonligh.report.domain.parse.QualityIssue;
 import com.moonligh.report.infrastructure.persistence.ReportParseManifestRow;
+import com.moonligh.consult.framework.Ids;
 
 /**
  * Manifest 写入；失败路径用新事务，避免随 4102 回滚丢失审计摘要。
@@ -28,15 +28,20 @@ public class ParseManifestRecorder {
         this.store = store;
     }
 
+    /** 写入解析清单。 */
     public void record(ReportParseManifestRow row) {
+        // 插入清单行
         store.insert(row);
     }
 
+    /** 用新事务写入失败清单。 */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordFailureNewTx(ReportParseManifestRow row) {
+        // 失败也单独落库
         store.insert(row);
     }
 
+    /** 组装一条解析清单。 */
     public ReportParseManifestRow row(
             String reportId,
             String documentHash,
@@ -55,8 +60,9 @@ public class ParseManifestRecorder {
             List<String> probeReasons,
             String failureStage,
             String detailCode) {
+        // 空字段写成空串并生成清单
         return new ReportParseManifestRow(
-                "mnf_" + UUID.randomUUID().toString().replace("-", ""),
+                "mnf_" + Ids.newCompact(),
                 reportId,
                 documentHash,
                 parseVersion,
@@ -79,14 +85,18 @@ public class ParseManifestRecorder {
                 null);
     }
 
+    /** 把对象写成 JSON。 */
     private String writeJson(Object value) {
+        // 序列化
         try {
             return json.writeValueAsString(value);
         } catch (JsonProcessingException e) {
+            // 序列化失败
             throw new IllegalStateException(e);
         }
     }
 
+    /** 空串代替空值。 */
     private static String nullToEmpty(String s) {
         return s == null ? "" : s;
     }

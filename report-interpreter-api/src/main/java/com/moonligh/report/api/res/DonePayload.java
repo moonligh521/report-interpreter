@@ -16,6 +16,7 @@ public record DonePayload(
         /** 结束时的危急已读进度。 */
         String criticalReadStatus) implements ReportEventPayload {
 
+    /** 返回结束事件类型。 */
     @Override
     @JsonIgnore
     public ReportEventType type() {

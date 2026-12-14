@@ -4,14 +4,16 @@
 
     <sql id="cols">
         review_task_id AS reviewTaskId, report_id AS reportId, reason, priority, status,
-        idempotency_key AS idempotencyKey, created_at AS createdAt
+        idempotency_key AS idempotencyKey, created_at AS createdAt,
+        resolution, note, resolve_idempotency_key AS resolveIdempotencyKey
     </sql>
 
     <insert id="insert">
         INSERT INTO report_review_task
-        (review_task_id, report_id, reason, priority, status, idempotency_key, created_at)
+        (review_task_id, report_id, reason, priority, status, idempotency_key,
+         resolution, note, resolve_idempotency_key, created_at)
         VALUES (#{reviewTaskId}, #{reportId}, #{reason}, #{priority}, #{status}, #{idempotencyKey},
-                CURRENT_TIMESTAMP(3))
+                #{resolution}, #{note}, #{resolveIdempotencyKey}, CURRENT_TIMESTAMP(3))
     </insert>
 
     <select id="findByIdempotency" resultType="com.moonligh.report.infrastructure.persistence.ReportReviewTaskRow">
@@ -30,6 +32,17 @@
         UPDATE report_review_task
         SET status = #{status}
         WHERE review_task_id = #{reviewTaskId}
+          AND status = #{expectedStatus}
+    </update>
+
+    <update id="resolve">
+        UPDATE report_review_task
+        SET status = #{status},
+            resolution = #{resolution},
+            note = #{note},
+            resolve_idempotency_key = #{resolveIdempotencyKey}
+        WHERE review_task_id = #{reviewTaskId}
+          AND status = #{expectedStatus}
     </update>
 
 </mapper>

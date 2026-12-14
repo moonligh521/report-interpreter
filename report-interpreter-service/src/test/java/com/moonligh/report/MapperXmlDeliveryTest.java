@@ -123,14 +123,16 @@ class MapperXmlDeliveryTest {
         assertEquals(ArchiveOutboxManager.SCHEMA_VERSION, found.schemaVersion());
         assertEquals(report + "-o1", outbox.findById(report + "-o1").outboxId());
         assertEquals(report + "-o1", outbox.findLatestByReport(report).outboxId());
-        assertTrue(outbox.listDue(1000).stream().anyMatch(r -> r.outboxId().equals(report + "-o1")));
+        assertTrue(outbox.listDue(1000, java.time.Instant.EPOCH).stream()
+                .anyMatch(r -> r.outboxId().equals(report + "-o1")));
 
         assertEquals(1, outbox.updateStatus(report + "-o1", "DEAD", 5, "ARCHIVE_DOWN"));
         ReportArchiveOutboxRow dead = outbox.findById(report + "-o1");
         assertEquals("DEAD", dead.status());
         assertEquals(5, dead.attemptCount());
         assertEquals("ARCHIVE_DOWN", dead.lastErrorCode());
-        assertTrue(outbox.listDue(1000).stream().noneMatch(r -> r.outboxId().equals(report + "-o1")));
+        assertTrue(outbox.listDue(1000, java.time.Instant.EPOCH).stream()
+                .noneMatch(r -> r.outboxId().equals(report + "-o1")));
         assertNull(outbox.findById("aob_none"));
         assertNull(outbox.findLatestByReport("rpt-none"));
     }

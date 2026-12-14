@@ -16,7 +16,7 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
 
 import com.moonligh.report.config.ReportProperties;
-import com.moonligh.report.domain.parse.PdfTextLayerProbe;
+import com.moonligh.report.infrastructure.parser.PdfTextLayerProbe;
 import com.moonligh.report.domain.parse.ProbeDecision;
 import com.moonligh.report.domain.parse.ProbeReport;
 

@@ -142,8 +142,12 @@ CREATE TABLE IF NOT EXISTS report_review_task (
   priority         VARCHAR(16)  NOT NULL,
   status           VARCHAR(16)  NOT NULL,
   idempotency_key  VARCHAR(64)  NOT NULL,
+  resolution       VARCHAR(512),
+  note             VARCHAR(512),
+  resolve_idempotency_key VARCHAR(64),
   created_at       TIMESTAMP(3) NOT NULL,
-  CONSTRAINT uk_review_task_idem UNIQUE (idempotency_key)
+  CONSTRAINT uk_review_task_idem UNIQUE (idempotency_key),
+  CONSTRAINT uk_review_resolve_idem UNIQUE (resolve_idempotency_key)
 );
 
 CREATE TABLE IF NOT EXISTS report_rule_summary (

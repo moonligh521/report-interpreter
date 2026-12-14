@@ -56,6 +56,16 @@ class EcgNoWaveformTest {
     }
 
     @Test
+    void illegalFindingPageIsRejected() {
+        byte[] bytes = """
+                REPORT_TYPE=ECG_REPORT
+                FINDING|f1|窦性|nope
+                """.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        assertThrows(BusinessException.class, () -> new EcgReportTextParser().parse(
+                new ParseContext("r1", ReportType.ECG_REPORT, "x.ecg.txt", "text/plain", bytes)));
+    }
+
+    @Test
     void endToEndAcceptsEcgWithoutWaveform() throws Exception {
         String account = ReportTestSupport.uniq("acc-ecg");
         MockMultipartFile file = new MockMultipartFile(

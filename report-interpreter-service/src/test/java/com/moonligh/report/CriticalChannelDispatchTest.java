@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +26,7 @@ import com.moonligh.report.domain.critical.DeliveryResult;
 import com.moonligh.report.domain.critical.NotificationStatus;
 import com.moonligh.report.infrastructure.persistence.CriticalNotificationOutboxRow;
 import com.moonligh.report.service.CriticalNotificationService;
+import com.moonligh.consult.framework.Ids;
 
 /** CC-1 / CC-4：internal dispatch-due（Fake 默认）与 compensate。 */
 @SpringBootTest
@@ -134,7 +134,7 @@ class CriticalChannelDispatchTest {
     }
 
     private String registerDeliverable() {
-        String reportId = "rpt_" + UUID.randomUUID().toString().replace("-", "");
+        String reportId = "rpt_" + Ids.newCompact();
         return manager.register(
                 new CriticalDetection(reportId, 1, "K", "HIGH", "6.8", Instant.now().truncatedTo(ChronoUnit.MILLIS)),
                 true).outbox().outboxId();

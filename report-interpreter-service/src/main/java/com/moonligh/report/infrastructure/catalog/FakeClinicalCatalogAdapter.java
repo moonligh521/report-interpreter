@@ -24,16 +24,21 @@ public final class FakeClinicalCatalogAdapter implements ClinicalCatalogPort {
 
     public FakeClinicalCatalogAdapter() {
         Map<String, ClinicalCatalog> map = new LinkedHashMap<>();
+        // 放入内置目录
         map.put(VERSION, catalog());
+        // 冻结版本表
         this.byVersion = Map.copyOf(map);
     }
 
+    /** 按版本加载目录，未知版本失败。 */
     @Override
     public ClinicalCatalog load(String version) {
+        // 版本为空
         if (version == null || version.isBlank()) {
             throw new BusinessException(ErrorCode.REPORT_RULE_PENDING_REVIEW, "clinical catalog version is blank");
         }
         ClinicalCatalog catalog = byVersion.get(version);
+        // 没有这个版本
         if (catalog == null) {
             throw new BusinessException(
                     ErrorCode.REPORT_RULE_PENDING_REVIEW, "clinical catalog version not found: " + version);
@@ -41,10 +46,12 @@ public final class FakeClinicalCatalogAdapter implements ClinicalCatalogPort {
         return catalog;
     }
 
+    /** 组装内置目录。 */
     private static ClinicalCatalog catalog() {
         return new ClinicalCatalog(VERSION, CriticalRuleTable.builtIn().all(), referenceRules());
     }
 
+    /** 组装内置参考范围。 */
     private static List<ReferenceRangeRule> referenceRules() {
         return List.of(
                 new ReferenceRangeRule(

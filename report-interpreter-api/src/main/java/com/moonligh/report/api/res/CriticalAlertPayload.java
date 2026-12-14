@@ -15,6 +15,7 @@ public record CriticalAlertPayload(
         /** 模板生成的提醒正文。 */
         String text) implements ReportEventPayload {
 
+    /** 返回危急提醒事件类型。 */
     @Override
     @JsonIgnore
     public ReportEventType type() {

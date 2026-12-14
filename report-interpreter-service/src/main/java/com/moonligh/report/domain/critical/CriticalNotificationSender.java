@@ -5,5 +5,6 @@ package com.moonligh.report.domain.critical;
  */
 public interface CriticalNotificationSender {
 
+    /** 按幂等键投递一条危急通知。 */
     DeliveryResult send(CriticalNotificationMessage message);
 }

@@ -12,6 +12,7 @@ public record FhirHints(
         List<LoincMapping> loincMappings) {
 
     public FhirHints {
+        // 空集合改成空列表，有值则复制
         loincMappings = loincMappings == null ? List.of() : List.copyOf(loincMappings);
     }
 }

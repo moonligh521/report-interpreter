@@ -18,18 +18,24 @@ public final class PayloadJson {
     private PayloadJson() {
     }
 
+    /** 把载荷写成 JSON。失败不带正文。 */
     public static String write(Object payload) {
+        // 写成 JSON
         try {
             return MAPPER.writeValueAsString(payload);
         } catch (JsonProcessingException e) {
+            // 只留类型名
             throw new IllegalStateException("载荷序列化失败：" + payload.getClass().getSimpleName());
         }
     }
 
+    /** 把 JSON 读成指定类型。失败不带正文。 */
     public static <T> T read(String json, Class<T> type) {
+        // 读成指定类型
         try {
             return MAPPER.readValue(json, type);
         } catch (JsonProcessingException e) {
+            // 只留类型名
             throw new IllegalStateException("载荷反序列化失败：" + type.getSimpleName());
         }
     }

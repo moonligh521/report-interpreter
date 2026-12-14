@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +26,7 @@ import com.moonligh.report.domain.critical.NotificationStatus;
 import com.moonligh.report.domain.critical.RegisteredCriticalEvent;
 import com.moonligh.report.infrastructure.persistence.CriticalNotificationOutboxRow;
 import com.moonligh.report.service.CriticalNotificationService;
+import com.moonligh.consult.framework.Ids;
 
 /** AC-R7/R8：通知状态机；FAILED 可 RETRYING；ACCEPTED ≠ 已读；超限升级人工。 */
 @SpringBootTest
@@ -50,7 +50,7 @@ class NotificationRetryTest {
     }
 
     private RegisteredCriticalEvent register(boolean deliverable) {
-        String reportId = "rpt_" + UUID.randomUUID().toString().replace("-", "");
+        String reportId = "rpt_" + Ids.newCompact();
         return manager.register(new CriticalDetection(reportId, 1, "K", "HIGH", "6.8", now()), deliverable);
     }
 
@@ -133,7 +133,7 @@ class NotificationRetryTest {
 
     @Test
     void registeringSameFactTwiceIsIdempotent() {
-        String reportId = "rpt_" + UUID.randomUUID().toString().replace("-", "");
+        String reportId = "rpt_" + Ids.newCompact();
         CriticalDetection d = new CriticalDetection(reportId, 1, "K", "HIGH", "6.8", now());
         RegisteredCriticalEvent a = manager.register(d, true);
         RegisteredCriticalEvent b = manager.register(

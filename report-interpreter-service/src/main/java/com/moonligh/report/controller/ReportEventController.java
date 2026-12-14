@@ -23,8 +23,7 @@ import com.moonligh.report.service.ReportEventService;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * 事件接口。stream 为 text/event-stream：每次请求都重新鉴权，并从 DB 回放 Last-Event-ID 之后的已落库事件；
- * 客户端断线重连带上 Last-Event-ID 即可续传。events 返回当前 epoch 的事件列表与三条生命周期。
+ * 回放已落库事件，并列出当前阶段的事件。
  */
 @RestController
 @RequestMapping("/api/report/reports")
@@ -40,14 +39,15 @@ public class ReportEventController {
         this.events = events;
     }
 
+    /** 从上次事件标识之后回放，输出事件流。 */
     @GetMapping("/{reportId}/interpretation/stream")
     public ResponseEntity<?> stream(
             HttpServletRequest request,
             @PathVariable String reportId,
             @RequestHeader(value = LAST_EVENT_ID, required = false) String lastEventId) {
         List<ReportSseEventRes> replay;
+        // 重连即再鉴权：账号校验与归属校验在每次请求里重新执行。
         try {
-            // 重连即再鉴权：账号校验与归属校验在每次请求里重新执行。
             String accountId = AccountIds.of(request);
             replay = events.replay(accountId, reportId, lastEventId);
         } catch (BusinessException e) {
@@ -55,21 +55,26 @@ public class ReportEventController {
             return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
                     .body(Result.fail(e.getCode(), e.getMessage()));
         }
+        // 按事件流返回，不缓存
         return ResponseEntity.ok()
                 .contentType(EVENT_STREAM_UTF8)
                 .cacheControl(CacheControl.noCache())
                 .body(format(replay));
     }
 
+    /** 列出这份报告当前阶段的事件。 */
     @GetMapping("/{reportId}/events")
     public Result<ReportEventsRes> list(HttpServletRequest request, @PathVariable String reportId) {
+        // 取当前账号后列出
         return Result.ok(events.list(AccountIds.of(request), reportId));
     }
 
-    /** SSE 线格式：retry 提示 + 每事件 id / event / data（data 为单行 JSON）。 */
+    /** 拼成事件流文本：先重试间隔，再逐条标识、类型和数据。 */
     static String format(List<ReportSseEventRes> replay) {
         StringBuilder sb = new StringBuilder();
+        // 告诉客户端重试间隔
         sb.append("retry: ").append(RETRY_MILLIS).append("\n\n");
+        // 每条事件一行标识、一行类型、一行数据
         for (ReportSseEventRes e : replay) {
             sb.append("id: ").append(e.eventId()).append('\n')
                     .append("event: ").append(e.eventType().name()).append('\n')

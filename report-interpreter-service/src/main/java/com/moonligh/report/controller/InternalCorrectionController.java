@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.moonligh.consult.framework.Result;
 import com.moonligh.report.api.req.CorrectionReq;
 import com.moonligh.report.api.res.CorrectionRes;
-import com.moonligh.report.common.IdempotencyKeyFilter;
+import com.moonligh.consult.framework.IdempotencyKeyFilter;
 import com.moonligh.report.service.ReportCorrectionService;
 
-/** 内部接口：普通字段修订（与危急复核分离）。 */
+/** 内部接口：修订普通字段，不处理危急复核。 */
 @RestController
 @RequestMapping("/internal/report/corrections")
 public class InternalCorrectionController {
@@ -23,10 +23,12 @@ public class InternalCorrectionController {
         this.corrections = corrections;
     }
 
+    /** 提交一条修订。同幂等键同内容回放。 */
     @PostMapping
     public Result<CorrectionRes> correct(
             @RequestHeader(value = IdempotencyKeyFilter.HEADER, required = false) String idempotencyKey,
             @RequestBody CorrectionReq req) {
+        // 交给修订服务写入
         return Result.ok(corrections.correct(req, idempotencyKey));
     }
 }

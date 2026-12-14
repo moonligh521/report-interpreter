@@ -9,6 +9,7 @@ public record KbReseedReq(
         /** 只演练不落库；空视为否。 */
         Boolean dryRun) {
 
+    /** 是否只演练不落库。 */
     public boolean dryRunEnabled() {
         return Boolean.TRUE.equals(dryRun);
     }

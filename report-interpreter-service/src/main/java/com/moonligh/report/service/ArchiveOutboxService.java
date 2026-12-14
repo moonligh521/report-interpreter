@@ -1,5 +1,6 @@
 package com.moonligh.report.service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,6 +17,7 @@ import com.moonligh.report.api.res.CompensateRes;
 import com.moonligh.report.api.res.IndicatorDto;
 import com.moonligh.report.api.res.SectionDto;
 import com.moonligh.report.common.PayloadJson;
+import com.moonligh.report.config.DispatchBatch;
 import com.moonligh.report.domain.archive.ArchiveGate;
 import com.moonligh.report.domain.archive.ArchiveOutboxManager;
 import com.moonligh.report.domain.archive.ArchiveSender;
@@ -60,52 +62,68 @@ public class ArchiveOutboxService {
     public Optional<ReportArchiveOutboxRow> enqueueIfAllowed(
             ReportJobRow job, ReportParseResultRow parse, String identityStatus, boolean archiveBlocked,
             String interpretationId, boolean interpretationCompleted) {
+        // 按身份、阻断和解读完成做门禁
         ArchiveGate.Decision decision = ArchiveGate.decide(identityStatus, archiveBlocked, interpretationCompleted);
+        // 不放行则不入队
         if (decision != ArchiveGate.Decision.ALLOWED) {
             return Optional.empty();
         }
+        // 取出该版指标
         List<IndicatorDto> indicators = assembler.forParse(parse.id());
+        // 读出章节
         List<SectionDto> sections = StructureJson.read(parse.structureJson()).sections();
+        // 没有章节则空列表
         if (sections == null) {
             sections = List.of();
         }
+        // 组装档案消息
         ArchiveOutboxMessage message = new ArchiveOutboxMessage(
                 eventIdOf(interpretationId), ArchiveOutboxManager.SCHEMA_VERSION, job.reportId(), job.patientId(),
                 parse.parseVersion(), interpretationId, indicators, identityStatus,
                 parse.reportType(), sections, FhirHintFactory.forIndicators(indicators));
+        // 入队，重复调用幂等
         return Optional.of(manager.enqueue(message));
     }
 
     /** 档案事件 ID：由解读 ID 稳定派生。 */
     public static String eventIdOf(String interpretationId) {
+        // 用解读编号稳定派生
         return "arc_" + interpretationId;
     }
 
+    /** 按编号查一条档案出站。 */
     @Transactional(readOnly = true)
     public ArchiveOutboxRes getOutbox(String outboxId) {
+        // 出站编号不能空
         if (!StringUtils.hasText(outboxId)) {
             throw new BusinessException(ErrorCode.PARAM_INVALID, "outboxId 不能为空");
         }
+        // 取出出站行
         ReportArchiveOutboxRow row = manager.require(outboxId.strip());
+        // 读出载荷
         ArchiveOutboxMessage payload = PayloadJson.read(row.payloadJson(), ArchiveOutboxMessage.class);
+        // 返回状态和载荷
         return new ArchiveOutboxRes(
                 row.outboxId(), row.reportId(), row.eventId(), row.schemaVersion(), row.status(),
                 row.attemptCount(), row.lastErrorCode(), payload);
     }
 
-    /** 以默认通道派发到期（PENDING / FAILED）档案。 */
-    @Transactional
+    /** 以默认通道派发到期档案。领取提交后再发送。 */
     public List<ReportArchiveOutboxRow> dispatchDue(int limit) {
-        return manager.dispatchDue(limit, defaultSender);
+        // 用默认通道派发到期档案
+        return dispatchDue(limit, defaultSender);
     }
 
-    @Transactional
+    /** 用指定通道派发到期档案。发送中超过读超时可被别的实例再领。 */
     public List<ReportArchiveOutboxRow> dispatchDue(int limit, ArchiveSender sender) {
-        return manager.dispatchDue(limit, sender);
+        // 租约用单条读超时
+        Instant staleBefore = Instant.now().minusMillis(DispatchBatch.READ_TIMEOUT_MS);
+        return manager.dispatchDue(limit, sender, staleBefore);
     }
 
-    @Transactional
+    /** 定向派发一条档案。 */
     public ReportArchiveOutboxRow dispatch(String outboxId, ArchiveSender sender) {
+        // 派发这一条
         return manager.dispatch(outboxId, sender);
     }
 
@@ -115,27 +133,39 @@ public class ArchiveOutboxService {
      */
     @Transactional
     public CompensateRes compensate(String jobId, CompensateReq req) {
+        // 出站编号不能空
         if (req == null || !StringUtils.hasText(req.outboxId())) {
             throw new BusinessException(ErrorCode.PARAM_INVALID, "outboxId 不能为空");
         }
+        // 报告必须存在
         jobs.findById(jobId).orElseThrow(() -> new BusinessException(ErrorCode.PARAM_INVALID, "找不到该报告任务"));
+        // 身份和规则仍允许归档才补偿
         requireArchiveAllowed(jobId);
+        // 按策略把出站拉回
         ReportArchiveOutboxRow row = manager.compensate(jobId, req.outboxId(), req.force());
+        // 返回补偿后的状态
         return new CompensateRes(row.outboxId(), row.status(), row.attemptCount());
     }
 
+    /** 身份冲突、缺失或规则阻断时拒绝补偿。 */
     private void requireArchiveAllowed(String reportId) {
+        // 取当前生效解析
         ReportParseResultRow parse = parses.findActive(reportId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.REPORT_PARSE_FAILED, "报告尚无解析结果"));
+        // 取该版本规则
         ReportRuleService.RuleView view = rules.view(reportId, parse.parseVersion())
                 .orElseThrow(() -> new BusinessException(ErrorCode.REPORT_RULE_PENDING_REVIEW, "报告规则尚未执行"));
+        // 取出身份状态
         String identity = view.identityCheck().status();
+        // 身份冲突
         if (IdentityStatus.CONFLICT.name().equals(identity)) {
             throw new BusinessException(ErrorCode.REPORT_IDENTITY_CONFLICT, "身份冲突，不得补偿档案");
         }
+        // 身份缺失
         if (IdentityStatus.MISSING.name().equals(identity)) {
             throw new BusinessException(ErrorCode.REPORT_IDENTITY_MISSING, "身份缺失，不得补偿档案");
         }
+        // 规则仍阻断归档
         if (ArchiveGate.decide(identity, view.archiveBlocked(), true) != ArchiveGate.Decision.ALLOWED) {
             throw new BusinessException(ErrorCode.REPORT_RULE_PENDING_REVIEW, "规则阻断归档，不得补偿档案");
         }

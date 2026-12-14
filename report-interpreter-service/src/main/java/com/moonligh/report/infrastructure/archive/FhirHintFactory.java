@@ -16,7 +16,12 @@ import com.moonligh.report.api.res.LoincMapping;
  */
 public final class FhirHintFactory {
 
-    private record Entry(String loinc, String display) {
+    /** LOINC 对照项。 */
+    private record Entry(
+            /** LOINC 码 */
+            String loinc,
+            /** 显示名 */
+            String display) {
     }
 
     private static final Map<String, Entry> LOINC = Map.of(
@@ -30,24 +35,35 @@ public final class FhirHintFactory {
     private FhirHintFactory() {
     }
 
+    /** 按指标规范码收集 LOINC 提示。 */
     public static FhirHints forIndicators(List<IndicatorDto> indicators) {
+        // 没有指标就不给提示
         if (indicators == null || indicators.isEmpty()) {
             return null;
         }
+        // 按规范码去重
         Map<String, LoincMapping> unique = new LinkedHashMap<>();
+        // 逐条指标查找
         for (IndicatorDto ind : indicators) {
+            // 没有规范码就跳过
             if (ind.canonicalCode() == null || ind.canonicalCode().isBlank()) {
                 continue;
             }
+            // 规范码转成大写
             String code = ind.canonicalCode().trim().toUpperCase(Locale.ROOT);
+            // 查内置对照
             Entry e = LOINC.get(code);
+            // 命中才收下
             if (e != null) {
+                // 同一码只留第一次
                 unique.putIfAbsent(code, new LoincMapping(code, e.loinc(), e.display()));
             }
         }
+        // 没有对照就不给提示
         if (unique.isEmpty()) {
             return null;
         }
+        // 组装观察类提示
         return new FhirHints("Observation", new ArrayList<>(unique.values()));
     }
 }

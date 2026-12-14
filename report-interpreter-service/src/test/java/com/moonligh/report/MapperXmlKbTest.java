@@ -125,14 +125,20 @@ class MapperXmlKbTest {
         Instant t = now();
         doc("d-up", "v1", "DRAFT", t, null);
         assertEquals(1, documents.update(new KbDocumentRow(
-                "d-up", "新标题", "v2", "PUBLISHED", "B", null, t, null, null, null)));
+                "d-up", "新标题", "v2", "PUBLISHED", "B", null, t, null, null, null), "DRAFT"));
         KbDocumentRow found = documents.findById("d-up");
         assertEquals("新标题", found.title());
         assertEquals("v2", found.kbVersion());
         assertEquals("PUBLISHED", found.status());
         assertNotNull(found.createdAt());
         assertEquals(0, documents.update(new KbDocumentRow(
-                "d-none", "x", "v", "DRAFT", "A", null, t, null, null, null)));
+                "d-up", "旧标题", "v1", "DRAFT", "A", null, t, null, null, null), "DRAFT"));
+        assertEquals("PUBLISHED", documents.findById("d-up").status());
+        assertEquals(0, documents.updateStatus("d-up", "DRAFT", "RETIRED"));
+        assertEquals(1, documents.updateStatus("d-up", "PUBLISHED", "RETIRED"));
+        assertEquals("RETIRED", documents.findById("d-up").status());
+        assertEquals(0, documents.update(new KbDocumentRow(
+                "d-none", "x", "v", "DRAFT", "A", null, t, null, null, null), "DRAFT"));
         assertNull(documents.findById("d-none"));
 
         chunk("c-a", "d-up", "K", "LAB");

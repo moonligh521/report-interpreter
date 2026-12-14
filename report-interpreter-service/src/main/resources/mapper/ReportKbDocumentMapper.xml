@@ -20,11 +20,12 @@
 
     <update id="update">
         UPDATE report_kb_document
-        SET title = #{title}, kb_version = #{kbVersion}, status = #{status},
-            authority_level = #{authorityLevel}, url = #{url},
-            effective_from = #{effectiveFrom}, effective_to = #{effectiveTo},
+        SET title = #{row.title}, kb_version = #{row.kbVersion}, status = #{row.status},
+            authority_level = #{row.authorityLevel}, url = #{row.url},
+            effective_from = #{row.effectiveFrom}, effective_to = #{row.effectiveTo},
             updated_at = CURRENT_TIMESTAMP(3)
-        WHERE doc_id = #{docId}
+        WHERE doc_id = #{row.docId}
+          AND status = #{expectedStatus}
     </update>
 
     <select id="findById" resultType="com.moonligh.report.infrastructure.persistence.KbDocumentRow">
@@ -37,6 +38,7 @@
         UPDATE report_kb_document
         SET status = #{status}, updated_at = CURRENT_TIMESTAMP(3)
         WHERE doc_id = #{docId}
+          AND status = #{expectedStatus}
     </update>
 
     <select id="maxPublishedKbVersion" resultType="java.lang.String">

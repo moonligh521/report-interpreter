@@ -8,8 +8,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.moonligh.report.domain.critical.CriticalEventStore;
@@ -37,14 +35,6 @@ class OpsHardeningScheduleIT {
 
     @Autowired
     private ArchiveOutboxScheduler archiveScheduler;
-
-    @DynamicPropertySource
-    static void enableDispatchers(DynamicPropertyRegistry registry) {
-        registry.add("report.ops.critical-dispatch.enabled", () -> true);
-        registry.add("report.ops.archive-dispatch.enabled", () -> true);
-        registry.add("report.ops.critical-dispatch.fixed-delay-ms", () -> 100L);
-        registry.add("report.ops.archive-dispatch.fixed-delay-ms", () -> 100L);
-    }
 
     @Test
     void criticalPollMovesPendingOutboxToAccepted() throws Exception {

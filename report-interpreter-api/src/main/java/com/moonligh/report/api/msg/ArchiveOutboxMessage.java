@@ -35,6 +35,7 @@ public record ArchiveOutboxMessage(
         FhirHints fhirHints) {
 
     public ArchiveOutboxMessage {
+        // 空集合改成空列表，有值则复制
         indicators = indicators == null ? List.of() : List.copyOf(indicators);
         sections = sections == null ? List.of() : List.copyOf(sections);
     }

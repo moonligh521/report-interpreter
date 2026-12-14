@@ -17,15 +17,19 @@ public final class CriticalRuleTable {
             RuleCondition.CANONICAL, RuleCondition.VALUE, RuleCondition.UNIT,
             RuleCondition.SPECIMEN_TYPE, RuleCondition.FIELD_CONFIDENCE);
 
+    /** 危急规则 */
     private final List<CriticalRule> rules;
 
     public CriticalRuleTable(List<CriticalRule> rules) {
+        // 复制规则列表
         this.rules = List.copyOf(rules);
     }
 
     /** 当前内置规则集。 */
     public static CriticalRuleTable builtIn() {
+        // 取当前规则集版本
         String v = RuleSetVersion.CURRENT;
+        // 返回钾偏高和偏低两条规则
         return new CriticalRuleTable(List.of(
                 new CriticalRule("CRIT-K-HIGH", v, "K", "SERUM", "mmol/L", CriticalLevel.HIGH,
                         new BigDecimal("6.0"), true, K_REQUIRED),
@@ -35,13 +39,18 @@ public final class CriticalRuleTable {
 
     /** 指定规范码的全部规则；无规则返回空列表。 */
     public List<CriticalRule> rulesFor(String canonicalCode) {
+        // 没有规范码则没有规则
         if (canonicalCode == null) {
+            // 返回空列表
             return List.of();
         }
+        // 返回该规范码的规则
         return rules.stream().filter(r -> r.canonicalCode().equals(canonicalCode)).toList();
     }
 
+    /** 返回全部危急规则。 */
     public List<CriticalRule> all() {
+        // 返回规则列表
         return rules;
     }
 }

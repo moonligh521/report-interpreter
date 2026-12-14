@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: ${STACK_JDBC_URL}
+    username: ${STACK_DB_USER}
+    password: ${STACK_DB_PASSWORD}
+  sql:
+    init:
+      mode: never
+
+consult:
+  auth:
+    jwt-secret: consult-dev-jwt-secret-key-32bytes!
+    internal-token: consult-internal
+  xxl:
+    enabled: false
+
+report:
+  parse:
+    allow-text-fixture: true
+    max-file-bytes: 262144
+  interpretation:
+    model-adapter: fake
+    allow-degraded: true
+  clinical-facts:
+    patient-facts-adapter: fake
+    catalog:
+      adapter: fake

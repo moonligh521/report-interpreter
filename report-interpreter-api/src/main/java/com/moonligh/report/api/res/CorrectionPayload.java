@@ -14,6 +14,7 @@ public record CorrectionPayload(
         /** 修订原因。 */
         String reason) implements ReportEventPayload {
 
+    /** 返回修订事件类型。 */
     @Override
     @JsonIgnore
     public ReportEventType type() {

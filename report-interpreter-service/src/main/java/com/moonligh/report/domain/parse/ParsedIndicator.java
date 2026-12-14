@@ -11,19 +11,33 @@ import com.moonligh.report.api.res.SourceEvidence;
  * subReportId / reportTime 为体检册等可选归属。
  */
 public record ParsedIndicator(
+        /** 原始名称 */
         String rawName,
+        /** 原始值 */
         String rawValue,
+        /** 原始单位 */
         String rawUnit,
+        /** 标准码 */
         String canonicalCode,
+        /** 标本 */
         String specimenType,
+        /** 指标值 */
         BigDecimal normalizedValue,
+        /** 标准单位 */
         String normalizedUnit,
+        /** 换算状态 */
         String normalizationStatus,
+        /** 参考下限 */
         BigDecimal refLow,
+        /** 参考上限 */
         BigDecimal refHigh,
+        /** 置信度 */
         FieldConfidence confidence,
+        /** 原文位置 */
         SourceEvidence evidence,
+        /** 子报告标识 */
         String subReportId,
+        /** 子报告时间 */
         Instant reportTime) {
 
     /** LAB_PANEL 等无子报告归属时的便捷构造。 */
@@ -40,6 +54,7 @@ public record ParsedIndicator(
             BigDecimal refHigh,
             FieldConfidence confidence,
             SourceEvidence evidence) {
+        // 子报告标识和时间为空
         this(
                 rawName, rawValue, rawUnit, canonicalCode, specimenType, normalizedValue, normalizedUnit,
                 normalizationStatus, refLow, refHigh, confidence, evidence, null, null);

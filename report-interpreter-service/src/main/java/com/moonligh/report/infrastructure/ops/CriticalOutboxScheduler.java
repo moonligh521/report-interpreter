@@ -4,12 +4,14 @@ import java.time.Instant;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.moonligh.report.config.DispatchBatch;
 import com.moonligh.report.config.ReportProperties;
 import com.moonligh.report.service.CriticalNotificationService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 
+/** 由调度中心派发到期危急通知。 */
 @Component
 public class CriticalOutboxScheduler {
 
@@ -28,20 +30,21 @@ public class CriticalOutboxScheduler {
         this.observer = observer;
     }
 
-    @Scheduled(fixedDelayString = "${report.ops.critical-dispatch.fixed-delay-ms:30000}")
+    /** 调度中心触发时派发一批危急通知。 */
+    @XxlJob("criticalNotificationOutboxJob")
     public void pollCritical() {
+        // 读取危急派发配置
         ReportProperties.Ops.Dispatch config = properties.getOps().getCriticalDispatch();
-        if (!config.isEnabled()) {
-            return;
-        }
+        // 失败记日志后交给调度中心重试
         try {
-            observer.observeCritical(critical.dispatchDue(Instant.now(), clamp(config.getLimit())));
+            // 派发到期通知并观察结果
+            observer.observeCritical(
+                    critical.dispatchDue(Instant.now(), DispatchBatch.clamp(config.getLimit())));
         } catch (RuntimeException exception) {
+            // 记下调度失败
             LOG.error("critical outbox schedule failed", exception);
+            // 抛回给调度中心
+            throw exception;
         }
-    }
-
-    private static int clamp(int limit) {
-        return Math.max(1, Math.min(200, limit));
     }
 }

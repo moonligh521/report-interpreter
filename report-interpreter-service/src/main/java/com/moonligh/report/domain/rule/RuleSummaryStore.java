@@ -9,7 +9,9 @@ import com.moonligh.report.infrastructure.persistence.ReportRuleSummaryRow;
  */
 public interface RuleSummaryStore {
 
+    /** 写入报告级规则结论。 */
     void insert(ReportRuleSummaryRow row);
 
+    /** 按报告和解析版本查询规则结论。 */
     Optional<ReportRuleSummaryRow> find(String reportId, int parseVersion);
 }

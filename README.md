@@ -23,7 +23,7 @@
 - KB：DRAFT → PUBLISHED → RETIRED；撤回证据对外可见。
 - 危急通道：Outbox 状态机、Fake/Http Sender、internal `dispatch-due` / compensate、已读确认。
 - 档案通道：结构化消息、身份门禁不可 force 越过、Fake/Http Sender、internal `dispatch-due`。
-- 运维：双路 `@Scheduled`、Micrometer 计数、终态 WARN、生产 DDL 对照清单。
+- 运维：双路 XXL-JOB 派发、Micrometer 计数、终态 WARN、生产 DDL 对照清单。
 - 影子门禁：`report.shadow.enabled` 禁 Http；公开夹具抽检与配置评审已归档。
 
 账号与网关鉴权与系列仓协作；统一 `Result` / `ErrorCode` / 鉴权来自独立仓 `moonligh-platform`。本仓默认不写真实服务器口令。

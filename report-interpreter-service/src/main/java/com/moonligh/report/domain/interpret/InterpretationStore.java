@@ -18,11 +18,15 @@ public interface InterpretationStore {
             List<ReportInterpretationBlockRow> blocks,
             List<ReportInterpretationEvidenceRow> evidence);
 
+    /** 按报告和幂等键查询解读。 */
     Optional<ReportInterpretationRow> findByIdempotency(String reportId, String idempotencyKey);
 
+    /** 查询该报告最新一条解读。 */
     Optional<ReportInterpretationRow> findLatest(String reportId);
 
+    /** 列出这次解读的块。 */
     List<ReportInterpretationBlockRow> listBlocks(String interpretationId);
 
+    /** 列出这次解读的依据。 */
     List<ReportInterpretationEvidenceRow> listEvidence(String interpretationId);
 }

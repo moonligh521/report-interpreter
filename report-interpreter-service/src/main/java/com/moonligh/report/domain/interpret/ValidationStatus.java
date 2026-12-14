@@ -15,17 +15,23 @@ public enum ValidationStatus {
     /** 涉及诊断 / 处方 / 降低危急；立即终止，不外发任何模型块。 */
     SAFETY_VIOLATION(4);
 
+    /** 严重度，越大越严重 */
     private final int severity;
 
     ValidationStatus(int severity) {
+        // 保存严重度
         this.severity = severity;
     }
 
+    /** 返回严重度。 */
     public int severity() {
+        // 返回严重度
         return severity;
     }
 
+    /** 取两者中更严重的状态。 */
     public static ValidationStatus worst(ValidationStatus a, ValidationStatus b) {
+        // 严重度更高者胜出
         return a.severity >= b.severity ? a : b;
     }
 }

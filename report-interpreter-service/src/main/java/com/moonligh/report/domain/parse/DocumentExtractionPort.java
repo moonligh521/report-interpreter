@@ -5,5 +5,6 @@ package com.moonligh.report.domain.parse;
  */
 public interface DocumentExtractionPort {
 
+    /** 按请求抽取文档。 */
     ExtractedDocument extract(ExtractionRequest request);
 }

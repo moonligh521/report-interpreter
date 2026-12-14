@@ -9,7 +9,9 @@ import com.moonligh.report.infrastructure.persistence.ReportRuleExecutionRow;
  */
 public interface RuleExecutionStore {
 
+    /** 写入一条规则执行快照。 */
     void insert(ReportRuleExecutionRow row);
 
+    /** 列出该报告的规则执行快照。 */
     List<ReportRuleExecutionRow> listByReport(String reportId);
 }

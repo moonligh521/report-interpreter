@@ -7,5 +7,6 @@ import java.time.Instant;
  */
 public interface PatientFactsPort {
 
+    /** 按患者和时点取人口学。 */
     PatientFactsResolution resolve(String patientId, Instant asOf);
 }

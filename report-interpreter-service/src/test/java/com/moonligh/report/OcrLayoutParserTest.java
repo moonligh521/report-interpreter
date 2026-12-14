@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.moonligh.report.config.ReportProperties;
 import com.moonligh.report.domain.parse.ParseContext;
 import com.moonligh.report.domain.parse.ParseResult;
-import com.moonligh.report.domain.parse.PdfTextLayerProbe;
+import com.moonligh.report.infrastructure.parser.PdfTextLayerProbe;
 import com.moonligh.report.domain.parse.ReportType;
 import com.moonligh.report.infrastructure.extraction.FakeDocumentExtractionAdapter;
 import com.moonligh.report.infrastructure.parser.NativePdfParser;

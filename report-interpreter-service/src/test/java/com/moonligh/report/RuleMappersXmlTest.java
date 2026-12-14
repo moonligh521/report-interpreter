@@ -135,13 +135,16 @@ class RuleMappersXmlTest {
     @Test
     void reviewTaskInsertAndFind() {
         reviews.insert(new ReportReviewTaskRow(
-                "rvw-map-1", "rpt-map-rvw", "覆盖未知", "HIGH", "OPEN", "idem-rvw-map-1", null));
+                "rvw-map-1", "rpt-map-rvw", "覆盖未知", "HIGH", "OPEN", "idem-rvw-map-1", null, null, null, null));
         ReportReviewTaskRow row = reviews.findByIdempotency("idem-rvw-map-1");
         assertEquals("rvw-map-1", row.reviewTaskId());
         assertEquals("OPEN", row.status());
         assertEquals("覆盖未知", row.reason());
         assertNotNull(row.createdAt());
         assertEquals("HIGH", reviews.findById("rvw-map-1").priority());
+        assertEquals(1, reviews.updateStatus("rvw-map-1", "OPEN", "RESOLVED"));
+        assertEquals(0, reviews.updateStatus("rvw-map-1", "OPEN", "RESOLVED"));
+        assertEquals("RESOLVED", reviews.findById("rvw-map-1").status());
     }
 
     @Test

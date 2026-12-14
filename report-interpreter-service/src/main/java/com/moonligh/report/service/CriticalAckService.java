@@ -32,18 +32,25 @@ public class CriticalAckService {
         this.notifications = notifications;
     }
 
+    /** 患者确认危急通知已读。 */
     @Transactional
     public AckCriticalRes ack(String accountId, String reportId, String eventId, AckCriticalReq req) {
+        // 核对报告属于当前账号
         jobs.findById(reportId)
                 .filter(j -> j.accountId().equals(accountId))
                 .orElseThrow(() -> new BusinessException(ErrorCode.PARAM_INVALID, "找不到该报告任务"));
+        // 取出危急事件
         ReportCriticalEventRow event = events.findEventById(eventId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PARAM_INVALID, "危急事件不存在"));
+        // 事件必须属于这份报告
         if (!reportId.equals(event.reportId())) {
             throw new BusinessException(ErrorCode.PARAM_INVALID, "事件不属于该报告");
         }
+        // 没传确认时间则空
         Instant at = req == null ? null : req.acknowledgedAt();
+        // 把通知标成已读
         CriticalNotificationOutboxRow updated = notifications.acknowledge(eventId, at);
+        // 返回事件和通知状态
         return new AckCriticalRes(eventId, updated.notificationStatus());
     }
 }

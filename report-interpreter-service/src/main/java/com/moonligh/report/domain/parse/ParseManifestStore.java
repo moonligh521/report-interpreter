@@ -9,7 +9,9 @@ import com.moonligh.report.infrastructure.persistence.ReportParseManifestRow;
  */
 public interface ParseManifestStore {
 
+    /** 写入解析清单。 */
     void insert(ReportParseManifestRow row);
 
+    /** 按报告和解析版本查询清单。 */
     Optional<ReportParseManifestRow> find(String reportId, int parseVersion);
 }

@@ -25,6 +25,29 @@
         WHERE outbox_id = #{outboxId}
     </update>
 
+    <update id="compareAndSetStatus">
+        UPDATE report_archive_outbox
+        SET status = #{status}, attempt_count = #{attemptCount},
+            last_error_code = #{lastErrorCode}, updated_at = #{newUpdatedAt}
+        WHERE outbox_id = #{outboxId}
+          AND status = #{expectedStatus}
+          AND (
+            (#{expectedUpdatedAt} IS NULL AND updated_at IS NULL)
+            OR updated_at = #{expectedUpdatedAt}
+          )
+    </update>
+
+    <update id="renewSending">
+        UPDATE report_archive_outbox
+        SET updated_at = #{newUpdatedAt}
+        WHERE outbox_id = #{outboxId}
+          AND status = 'SENDING'
+          AND (
+            (#{expectedUpdatedAt} IS NULL AND updated_at IS NULL)
+            OR updated_at = #{expectedUpdatedAt}
+          )
+    </update>
+
     <select id="findByEventId" resultType="com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxRow">
         SELECT <include refid="cols"/>
         FROM report_archive_outbox
@@ -49,6 +72,7 @@
         SELECT <include refid="cols"/>
         FROM report_archive_outbox
         WHERE status IN ('PENDING', 'FAILED')
+           OR (status = 'SENDING' AND updated_at &lt;= #{staleBefore})
         ORDER BY created_at ASC, outbox_id ASC
         LIMIT #{limit}
     </select>

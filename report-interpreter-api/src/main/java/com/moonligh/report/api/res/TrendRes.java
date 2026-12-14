@@ -19,6 +19,7 @@ public record TrendRes(
         String disclaimer) {
 
     public TrendRes {
+        // 空集合改成空列表，有值则复制
         points = points == null ? List.of() : List.copyOf(points);
     }
 }

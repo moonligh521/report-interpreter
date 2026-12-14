@@ -8,5 +8,6 @@ import com.moonligh.report.api.msg.ArchiveOutboxMessage;
 @FunctionalInterface
 public interface ArchiveSender {
 
+    /** 投递一条档案消息。 */
     ArchiveDeliveryResult send(ArchiveOutboxMessage message);
 }

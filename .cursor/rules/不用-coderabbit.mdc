@@ -1,0 +1,8 @@
+---
+description: 代码检查只用本仓产研技能，不使用 CodeRabbit
+alwaysApply: true
+---
+
+代码检查、代码审查、查 bug、看质量，都走 `.cursor/skills/代码审查/SKILL.md` 和 `.cursor/skills/规范/编码规范.md`。
+
+不调用 CodeRabbit，不安装、不登录、不跑 `coderabbit review`。

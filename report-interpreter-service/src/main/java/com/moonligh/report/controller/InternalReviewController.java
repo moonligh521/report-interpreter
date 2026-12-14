@@ -12,11 +12,11 @@ import com.moonligh.report.api.req.CreateReviewReq;
 import com.moonligh.report.api.req.ResolveReviewReq;
 import com.moonligh.report.api.res.CreateReviewRes;
 import com.moonligh.report.api.res.ResolveReviewRes;
-import com.moonligh.report.common.IdempotencyKeyFilter;
+import com.moonligh.consult.framework.IdempotencyKeyFilter;
 import com.moonligh.report.service.ReviewService;
 
 /**
- * 内部接口：创建 / 结案人工复核任务。鉴权由 /internal/** 内部令牌过滤器负责。
+ * 内部接口：创建和结案人工复核。
  */
 @RestController
 @RequestMapping("/internal/report/reviews")
@@ -28,18 +28,22 @@ public class InternalReviewController {
         this.reviews = reviews;
     }
 
+    /** 创建一条复核。同幂等键同内容回放。 */
     @PostMapping
     public Result<CreateReviewRes> create(
             @RequestHeader(value = IdempotencyKeyFilter.HEADER, required = false) String idempotencyKey,
             @RequestBody CreateReviewReq req) {
+        // 交给复核服务创建
         return Result.ok(reviews.create(req, idempotencyKey));
     }
 
+    /** 结案一条复核。同幂等键同内容回放。 */
     @PostMapping("/{id}/resolve")
     public Result<ResolveReviewRes> resolve(
             @PathVariable("id") String reviewTaskId,
             @RequestHeader(value = IdempotencyKeyFilter.HEADER, required = false) String idempotencyKey,
             @RequestBody ResolveReviewReq req) {
+        // 交给复核服务结案
         return Result.ok(reviews.resolve(reviewTaskId, req, idempotencyKey));
     }
 }

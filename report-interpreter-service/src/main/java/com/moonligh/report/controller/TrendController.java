@@ -15,6 +15,9 @@ import com.moonligh.report.service.TrendService;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+/**
+ * 按患者和指标查趋势。
+ */
 @RestController
 @RequestMapping("/api/report/patients")
 public class TrendController {
@@ -25,6 +28,7 @@ public class TrendController {
         this.trends = trends;
     }
 
+    /** 查一段时间内的指标趋势。 */
     @GetMapping("/{patientId}/indicators/{canonicalCode}/trend")
     public Result<TrendRes> trend(
             HttpServletRequest request,
@@ -35,6 +39,7 @@ public class TrendController {
             @RequestParam(value = "to", required = false) Instant to,
             @RequestParam(value = "requireComparable", required = false, defaultValue = "false")
                     boolean requireComparable) {
+        // 取当前账号后查询
         String accountId = AccountIds.of(request);
         return Result.ok(trends.trend(accountId, patientId, canonicalCode, specimenType, from, to, requireComparable));
     }

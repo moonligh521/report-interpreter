@@ -9,8 +9,10 @@ import com.moonligh.report.domain.critical.DeliveryResult;
  */
 public final class FakeCriticalNotificationSender implements CriticalNotificationSender {
 
+    /** 危急通知恒按成功返回。 */
     @Override
     public DeliveryResult send(CriticalNotificationMessage message) {
+        // 返回成功
         return DeliveryResult.ok();
     }
 }

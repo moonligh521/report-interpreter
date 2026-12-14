@@ -12,7 +12,7 @@ spring:
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/report_interpreter?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&useUnicode=true&serverTimezone=Asia/Shanghai
     username: root
-    password: your_password
+    password: ""
     driver-class-name: com.mysql.cj.jdbc.Driver
   servlet:
     multipart:
@@ -28,15 +28,25 @@ mybatis:
 
 consult:
   auth:
-    jwt-secret: consult-dev-jwt-secret-key-32bytes!
+    jwt-secret: ""
     jwt-ttl-hours: 168
-    internal-token: consult-internal
+    internal-token: ""
     open-paths:
       - /actuator/health
       - /actuator/health/liveness
       - /actuator/health/readiness
     open-path-prefixes: []
     staff-only-prefixes: []
+  # 执行器默认不向调度中心报名。admin-addresses 写根地址，不要加 /xxl-job-admin。
+  xxl:
+    enabled: false
+    admin-addresses: http://127.0.0.1:18080
+    appname: report-interpreter
+    ip: ""
+    port: 19997
+    access-token: ""
+    log-path: ./logs/xxl-job
+    log-retention-days: 30
 
 report:
   display-name: report-interpreter
@@ -44,13 +54,11 @@ report:
     enabled: false
   ops:
     critical-dispatch:
-      enabled: true
+      enabled: false
       fixed-delay-ms: 30000
-      limit: 100
     archive-dispatch:
-      enabled: true
+      enabled: false
       fixed-delay-ms: 30000
-      limit: 100
   clinical-facts:
     patient-facts-adapter: fake
     identity:
@@ -72,6 +80,15 @@ report:
       read-timeout-ms: 30000
       prompt-version: prompt-v1
       max-completion-tokens: 2048
+
+moonligh:
+  idempotency:
+    enabled: true
+    # 只拦浏览器写接口。/internal/report 的调度、补偿不是用户写请求，由各服务自己校验幂等键。
+    path-prefixes:
+      - /api/report/
+    min-length: 1
+    max-length: 64
 
 management:
   endpoints:

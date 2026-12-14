@@ -15,17 +15,15 @@ import com.moonligh.report.api.res.ArchiveDispatchDueItemRes;
 import com.moonligh.report.api.res.ArchiveDispatchDueRes;
 import com.moonligh.report.api.res.ArchiveOutboxRes;
 import com.moonligh.report.infrastructure.persistence.ReportArchiveOutboxRow;
+import com.moonligh.report.config.DispatchBatch;
 import com.moonligh.report.service.ArchiveOutboxService;
 
 /**
- * 内部接口：档案 Outbox 查询与到期派发。鉴权由 /internal/** 内部令牌过滤器负责。
+ * 内部接口：按标识查档案，并派发到期档案。
  */
 @RestController
 @RequestMapping("/internal/report/archive")
 public class InternalArchiveController {
-
-    static final int DEFAULT_LIMIT = 50;
-    static final int MAX_LIMIT = 200;
 
     private final ArchiveOutboxService archive;
 
@@ -33,26 +31,34 @@ public class InternalArchiveController {
         this.archive = archive;
     }
 
+    /** 按标识查一条档案 Outbox。 */
     @GetMapping("/outbox/{id}")
     public Result<ArchiveOutboxRes> get(@PathVariable String id) {
+        // 交给档案服务查询
         return Result.ok(archive.getOutbox(id));
     }
 
+    /** 按上限派发到期档案。 */
     @PostMapping("/outbox/dispatch-due")
     public Result<ArchiveDispatchDueRes> dispatchDue(@RequestBody(required = false) ArchiveDispatchDueReq req) {
+        // 空请求按派发上限截断
         int limit = clampLimit(req == null ? null : req.limit());
+        // 派发这一批并转成响应
         List<ArchiveDispatchDueItemRes> items = archive.dispatchDue(limit).stream()
                 .map(InternalArchiveController::toRes)
                 .toList();
         return Result.ok(new ArchiveDispatchDueRes(items));
     }
 
+    /** 把条数收到派发上限以内。 */
     static int clampLimit(Integer limit) {
-        int raw = limit == null ? DEFAULT_LIMIT : limit;
-        return Math.min(MAX_LIMIT, Math.max(1, raw));
+        // 没传条数就用派发上限
+        return DispatchBatch.clamp(limit == null ? DispatchBatch.MAX : limit);
     }
 
+    /** 档案行转成派发结果。 */
     static ArchiveDispatchDueItemRes toRes(ReportArchiveOutboxRow row) {
+        // 只带标识、报告、状态和次数
         return new ArchiveDispatchDueItemRes(row.outboxId(), row.reportId(), row.status(), row.attemptCount());
     }
 }

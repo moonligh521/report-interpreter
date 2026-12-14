@@ -22,22 +22,28 @@ public class FakeInterpretationModel implements InterpretationModel {
     /** 每个指标最多引用的依据条数。 */
     static final int MAX_EVIDENCE_PER_INDICATOR = 2;
 
+    /** 按模板生成事实块和依据块。 */
     @Override
     public List<DraftBlock> generate(InterpretationContext context, int attempt) {
         List<DraftBlock> out = new ArrayList<>();
         int seq = 0;
+        // 逐条指标生成
         for (IndicatorFact f : context.facts()) {
             // 危急指标的状态陈述由 Java 的 CRITICAL_ALERT 模板块独占，模型不重复表述。
             if (!f.critical()) {
+                // 收进事实块
                 out.add(new DraftBlock(
                         "draft-" + (++seq), ClaimType.FACT, f.canonicalCode(),
                         InterpretationTemplates.claimedStatusOf(f, context.safeNormalAllowed()),
                         f.value(), f.unit(),
                         InterpretationTemplates.factText(f, context.safeNormalAllowed()), List.of()));
             }
+            // 危急或非正常才引用依据
             if (f.critical() || f.reference() != ReferenceStatus.NORMAL) {
                 List<EvidenceItem> evidence = InterpretationTemplates.evidenceFor(context, f);
+                // 每条依据一块，有条数上限
                 for (EvidenceItem e : evidence.stream().limit(MAX_EVIDENCE_PER_INDICATOR).toList()) {
+                    // 收进依据块
                     out.add(new DraftBlock(
                             "draft-" + (++seq), ClaimType.GUIDELINE, f.canonicalCode(), ClaimedStatus.NONE,
                             null, null, InterpretationTemplates.guidelineText(e), List.of(e.evidenceId())));

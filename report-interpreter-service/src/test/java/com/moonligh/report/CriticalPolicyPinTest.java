@@ -3,15 +3,16 @@ package com.moonligh.report;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import com.moonligh.report.config.DispatchBatch;
 import com.moonligh.report.config.ReportProperties;
 import com.moonligh.report.domain.critical.CriticalDetection;
 import com.moonligh.report.domain.critical.CriticalEventStore;
@@ -21,6 +22,7 @@ import com.moonligh.report.domain.critical.DeliveryResult;
 import com.moonligh.report.domain.critical.NotificationStatus;
 import com.moonligh.report.infrastructure.persistence.CriticalNotificationOutboxRow;
 import com.moonligh.report.service.CriticalNotificationService;
+import com.moonligh.consult.framework.Ids;
 
 /** CC-3：register 钉死 escalationPolicyVersion；改配置 / 第二 Manager 不改写旧行；新登记用新 version。 */
 @SpringBootTest
@@ -61,7 +63,8 @@ class CriticalPolicyPinTest {
 
             CriticalNotificationManager ep2Manager = new CriticalNotificationManager(
                     store, properties.getCritical().getMaxNotifyAttempts(), "ep-2");
-            CriticalNotificationOutboxRow accepted = ep2Manager.dispatch(oldOutboxId, retrying.nextRetryAt(), OK);
+            CriticalNotificationOutboxRow accepted = ep2Manager.dispatch(
+                    oldOutboxId, retrying.nextRetryAt(), OK, Duration.ofMillis(DispatchBatch.READ_TIMEOUT_MS));
             assertEquals(NotificationStatus.ACCEPTED.name(), accepted.notificationStatus());
             assertEquals("ep-1", accepted.escalationPolicyVersion());
             assertEquals("ep-1", store.findOutboxById(oldOutboxId).orElseThrow().escalationPolicyVersion());
@@ -76,7 +79,7 @@ class CriticalPolicyPinTest {
     }
 
     private static String registerWith(CriticalNotificationManager notifications) {
-        String reportId = "rpt_" + UUID.randomUUID().toString().replace("-", "");
+        String reportId = "rpt_" + Ids.newCompact();
         return notifications.register(
                 new CriticalDetection(reportId, 1, "K", "HIGH", "6.8", Instant.now().truncatedTo(ChronoUnit.MILLIS)),
                 true).outbox().outboxId();

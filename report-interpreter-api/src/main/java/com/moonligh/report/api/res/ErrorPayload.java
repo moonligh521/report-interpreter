@@ -13,6 +13,7 @@ public record ErrorPayload(
         /** 机器可读原因，不含患者信息。 */
         String reason) implements ReportEventPayload {
 
+    /** 返回错误事件类型。 */
     @Override
     @JsonIgnore
     public ReportEventType type() {
