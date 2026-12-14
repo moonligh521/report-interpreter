@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 这一步只看代码是否符合 `.cursor/skills/规范/编码规范.md`，以及是否和需求澄清、方案设计一致。标准不在这里再写一遍。不跑测试，不编写或修改测试脚本。测试脚本和命令证据属于 `.cursor/skills/脚本验收/SKILL.md`。
 
-不使用 CodeRabbit。不跑 `codegraph check`。图上的 dead 标记和复杂度不作阻断。
+不调用外部审查插件或审查 CLI。不跑 `codegraph check`。图上的 dead 标记和复杂度不作阻断。
 
 ## 步骤
 
