@@ -1,0 +1,101 @@
+server:
+  port: 18092
+
+spring:
+  application:
+    name: report-interpreter
+  config:
+    import:
+      - optional:file:./config/application-local.yml
+      - optional:file:../config/application-local.yml
+      - optional:file:../../config/application-local.yml
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/report_interpreter?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&useUnicode=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: ""
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    arg-name-based-constructor-auto-mapping: true
+    jdbc-type-for-null: "NULL"
+
+consult:
+  auth:
+    jwt-secret: ""
+    jwt-ttl-hours: 168
+    internal-token: ""
+    open-paths:
+      - /actuator/health
+      - /actuator/health/liveness
+      - /actuator/health/readiness
+    open-path-prefixes: []
+    staff-only-prefixes: []
+  # 执行器默认不向调度中心报名。admin-addresses 写根地址，不要加 /xxl-job-admin。
+  xxl:
+    enabled: false
+    admin-addresses: http://127.0.0.1:18080
+    appname: report-interpreter
+    ip: ""
+    port: 19997
+    access-token: ""
+    log-path: ./logs/xxl-job
+    log-retention-days: 30
+
+report:
+  display-name: report-interpreter
+  shadow:
+    enabled: false
+  ops:
+    critical-dispatch:
+      enabled: false
+      fixed-delay-ms: 30000
+    archive-dispatch:
+      enabled: false
+      fixed-delay-ms: 30000
+  clinical-facts:
+    patient-facts-adapter: fake
+    identity:
+      base-url: ""
+      connect-timeout-ms: 1000
+      read-timeout-ms: 2000
+    catalog:
+      adapter: fake
+      active-version: builtin
+  interpretation:
+    model-adapter: fake
+    allow-degraded: true
+    max-attempts: 2
+    llm:
+      base-url: ""
+      api-key: ""
+      model: gpt-4o-mini
+      connect-timeout-ms: 2000
+      read-timeout-ms: 30000
+      prompt-version: prompt-v1
+      max-completion-tokens: 2048
+
+moonligh:
+  idempotency:
+    enabled: true
+    # 只拦浏览器写接口。/internal/report 的调度、补偿不是用户写请求，由各服务自己校验幂等键。
+    path-prefixes:
+      - /api/report/
+    min-length: 1
+    max-length: 64
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

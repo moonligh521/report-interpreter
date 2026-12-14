@@ -1,0 +1,39 @@
+# Build
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+*.ear
+
+# Local overrides (secrets)
+config/application-local.yml
+.worktrees/
+
+# Agent / SDD scratch (never commit)
+.superpowers/
+
+# Local code graphs (machine-local indexes)
+.codegraph/
+.gitnexus/
+
+# Logs and local env
+*.log
+logs/
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
