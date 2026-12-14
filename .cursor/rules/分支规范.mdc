@@ -5,7 +5,7 @@ alwaysApply: true
 
 # 分支规范
 
-口径与 `docs/工程/分支与版本.md`、`.github/scripts/check-branch-name.sh` 一致。标签和版本号里的 `V` 大写。日期为中国时区 8 位数字 `YYYYMMDD`。
+口径与本仓 `docs/工程/分支与版本.md`（若有）、`.github/scripts/check-branch-name.sh`（若有）一致。标签和版本号里的 `V` 大写。日期为中国时区 8 位数字 `YYYYMMDD`。
 
 ## 允许的名称
 

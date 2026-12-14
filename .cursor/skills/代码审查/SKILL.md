@@ -8,9 +8,9 @@ disable-model-invocation: true
 
 编写和优化改造在全部验收点写完并各自自检之后，必须进入这一步。编码自检不能代替，也不能把自检写成可通过。
 
-读取 `.cursor/skills/规范/验收规范.md` 的「代码检查」。产物写到 `docs/产研/<短名>/03-代码审查.md`，格式用 `.cursor/skills/模板/代码审查.md`。
+读取 `.cursor/skills/规范/验收规范.md` 的「代码检查」，标准对照 `.cursor/skills/规范/编码规范.md` 与 `.cursor/skills/规范/本仓补充.md`。产物写到 `docs/产研/<短名>/03-代码审查.md`，格式用 `.cursor/skills/模板/代码审查.md`。
 
-这一步只看代码是否符合 `.cursor/skills/规范/编码规范.md`，以及是否和需求澄清、方案设计一致。标准不在这里再写一遍。不跑测试，不编写或修改测试脚本。测试脚本和命令证据属于 `.cursor/skills/脚本验收/SKILL.md`。
+这一步只看代码是否符合 `.cursor/skills/规范/编码规范.md` 与 `.cursor/skills/规范/本仓补充.md`，以及是否和需求澄清、方案设计一致。标准不在这里再写一遍。不跑测试，不编写或修改测试脚本。测试脚本和命令证据属于 `.cursor/skills/脚本验收/SKILL.md`。
 
 不调用外部审查插件或审查 CLI。不跑 `codegraph check`。图上的 dead 标记和复杂度不作阻断。
 
